@@ -1915,13 +1915,14 @@ window.AppUI = (function () {
 
         try {
           const emailInp = document.getElementById('usr-email');
+          const statusSel = document.getElementById('usr-status');
           const res = await window.ApiClient.call('users.simpan', {
             Username: document.getElementById('usr-username').value,
             Nama_Petugas: document.getElementById('usr-nama').value,
             Email: emailInp ? emailInp.value : '',
             Role: document.getElementById('usr-role').value,
             pinBaru: document.getElementById('usr-pin').value,
-            Status_Aktif: 'Aktif'
+            Status_Aktif: statusSel ? statusSel.value : 'Aktif'
           });
           if (res && res.success) {
             toast(res.message, 'success');
@@ -1935,7 +1936,8 @@ window.AppUI = (function () {
         } finally {
           if (btnSubmit) {
             btnSubmit.disabled = false;
-            if (lblSubmit) lblSubmit.textContent = 'Simpan';
+            const inpUser = document.getElementById('usr-username');
+            if (lblSubmit) lblSubmit.textContent = (inpUser && inpUser.readOnly) ? 'Perbarui Pengguna' : 'Simpan Pengguna';
           }
         }
       };
@@ -2963,6 +2965,12 @@ window.AppUI = (function () {
       inpUser.readOnly = false;
       inpUser.focus();
     }
+    const selStatus = document.getElementById('usr-status');
+    if (selStatus) {
+      selStatus.value = 'Aktif';
+      selStatus.disabled = false;
+      selStatus.title = '';
+    }
     const lblTitle = document.getElementById('lbl-form-user-title');
     if (lblTitle) lblTitle.textContent = 'Formulir Tambah Pengguna Baru';
     const lblSubmit = document.getElementById('lbl-submit-user');
@@ -2979,10 +2987,16 @@ window.AppUI = (function () {
     const inpNama = document.getElementById('usr-nama');
     const inpEmail = document.getElementById('usr-email');
     const selRole = document.getElementById('usr-role');
+    const selStatus = document.getElementById('usr-status');
     const inpPin = document.getElementById('usr-pin');
     const lblTitle = document.getElementById('lbl-form-user-title');
     const lblSubmit = document.getElementById('lbl-submit-user');
     const iconSubmit = document.getElementById('icon-submit-user');
+
+    const curUser = window.ApiClient.getUser();
+    const curUsername = (curUser && curUser.username) ? String(curUser.username).toLowerCase() : '';
+    const uLower = String(u.Username || '').toLowerCase();
+    const isProtectedStatus = (uLower === 'admin' || uLower === curUsername);
 
     if (inpUser) {
       inpUser.value = u.Username || '';
@@ -2997,6 +3011,11 @@ window.AppUI = (function () {
     }
     if (selRole) {
       selRole.value = u.Role || 'PTSP';
+    }
+    if (selStatus) {
+      selStatus.value = String(u.Status_Aktif || 'Aktif').toLowerCase() === 'aktif' ? 'Aktif' : 'Tidak Aktif';
+      selStatus.disabled = isProtectedStatus;
+      selStatus.title = isProtectedStatus ? 'Akun Administrator Utama atau akun yang sedang digunakan tidak dapat dinonaktifkan.' : '';
     }
     if (inpPin) {
       inpPin.value = '';
@@ -3047,7 +3066,7 @@ window.AppUI = (function () {
 
         const statusBadge = String(u.Status_Aktif).toLowerCase() === 'aktif'
           ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Aktif</span>'
-          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600 border border-gray-300"><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>Nonaktif</span>';
+          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Tidak Aktif</span>';
 
         let delBtnHtml = '';
         if (isAdmin) {
