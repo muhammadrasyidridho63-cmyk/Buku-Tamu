@@ -3064,9 +3064,14 @@ window.AppUI = (function () {
         else if (u.Role === 'Panitera' || u.Role === 'Sidang') roleBadgeStyle = 'bg-amber-100 text-amber-900 border border-amber-300';
         else if (u.Role === 'Satpam') roleBadgeStyle = 'bg-slate-100 text-slate-800 border border-slate-300';
 
-        const statusBadge = String(u.Status_Aktif).toLowerCase() === 'aktif'
-          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Aktif</span>'
-          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Tidak Aktif</span>';
+        const isAktif = String(u.Status_Aktif || '').toLowerCase() === 'aktif';
+        const statusCell = (isAdmin || isSelf)
+          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Status akun ini dilindungi"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Aktif</span>'
+          : '<select data-toggle-status="' + esc(u.Username) + '" aria-label="Status akun ' + esc(u.Username) + '" class="h-8 px-2.5 rounded-full text-[11px] font-bold border cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary-container/30 ' +
+              (isAktif ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100') + '">' +
+              '<option value="Aktif"' + (isAktif ? ' selected' : '') + '>● Aktif</option>' +
+              '<option value="Tidak Aktif"' + (!isAktif ? ' selected' : '') + '>● Tidak Aktif</option>' +
+            '</select>';
 
         let delBtnHtml = '';
         if (isAdmin) {
@@ -3085,13 +3090,46 @@ window.AppUI = (function () {
           '<td class="py-3 px-4 font-mono font-bold text-xs text-primary-container">@' + esc(u.Username) + '</td>' +
           '<td class="py-3 px-4 font-semibold text-xs text-on-surface">' + esc(u.Nama_Petugas) + emailLine + '</td>' +
           '<td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + roleBadgeStyle + '">' + esc(roleLabel) + '</span></td>' +
-          '<td class="py-3 px-4">' + statusBadge + '</td>' +
+          '<td class="py-3 px-4">' + statusCell + '</td>' +
           '<td class="py-3 px-4 text-right"><div class="flex items-center justify-end gap-1.5">' +
             '<button type="button" data-edit-usr="' + esc(u.Username) + '" class="px-2.5 py-1 rounded-lg border border-outline-variant hover:bg-surface-container-low text-xs font-semibold flex items-center gap-1 cursor-pointer" title="Edit Data Pengguna"><span class="material-symbols-outlined text-[14px]">edit</span><span>Edit</span></button>' +
             '<button type="button" data-rev="' + esc(u.Username) + '" class="px-2.5 py-1 rounded-lg border border-outline-variant hover:bg-surface-container-low text-xs font-semibold flex items-center gap-1 cursor-pointer" title="Cabut Sesi Aktif"><span class="material-symbols-outlined text-[14px]">logout</span><span>Cabut Sesi</span></button>' +
             delBtnHtml +
           '</div></td></tr>';
       }).join('') + '</tbody></table>';
+
+    // Event Ubah Status Aktif / Tidak Aktif langsung di tabel
+    box.querySelectorAll('[data-toggle-status]').forEach(function (sel) {
+      sel.onchange = async function () {
+        const uname = sel.getAttribute('data-toggle-status');
+        const newStatus = sel.value;
+        const found = users.find(function (x) { return String(x.Username).toLowerCase() === String(uname).toLowerCase(); });
+        if (!found) return;
+
+        sel.disabled = true;
+        sel.classList.add('opacity-50');
+        try {
+          const r = await window.ApiClient.call('users.simpan', {
+            Username: found.Username,
+            Nama_Petugas: found.Nama_Petugas,
+            Email: found.Email || '',
+            Role: found.Role,
+            pinBaru: '',
+            Status_Aktif: newStatus
+          });
+          if (r && r.success) {
+            toast('Akun @' + uname + ' diubah menjadi ' + newStatus + '.', 'success');
+            loadAdminUsers();
+          } else {
+            toast((r && r.message) || 'Gagal mengubah status akun.', 'error');
+            loadAdminUsers();
+          }
+        } catch (err) {
+          toast('Terjadi kesalahan: ' + (err.message || err), 'error');
+          loadAdminUsers();
+        }
+      };
+    });
 
     // Event Edit Pengguna
     box.querySelectorAll('[data-edit-usr]').forEach(function (b) {
