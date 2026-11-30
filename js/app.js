@@ -3143,12 +3143,43 @@ window.AppUI = (function () {
       };
     });
 
-    // Event Cabut Sesi
+    // Event Cabut Sesi (sekaligus ubah status menjadi Tidak Aktif untuk akun non-dilindungi)
     box.querySelectorAll('[data-rev]').forEach(function (b) {
       b.onclick = async function () {
         const uname = b.getAttribute('data-rev');
-        const r = await window.ApiClient.call('users.cabutSesi', { username: uname });
-        if (r && r.success) toast(r.message, 'success');
+        const uLower = String(uname || '').toLowerCase();
+        const found = users.find(function (x) { return String(x.Username).toLowerCase() === uLower; });
+        const isProtected = (uLower === 'admin' || uLower === curUsername);
+
+        b.disabled = true;
+        b.classList.add('opacity-50');
+        try {
+          const r = await window.ApiClient.call('users.cabutSesi', { username: uname });
+          if (r && r.success) {
+            // Pastikan status akun langsung berubah menjadi Tidak Aktif (kompatibel juga dengan backend versi lama)
+            if (!isProtected && found && String(found.Status_Aktif || '').toLowerCase() === 'aktif') {
+              await window.ApiClient.call('users.simpan', {
+                Username: found.Username,
+                Nama_Petugas: found.Nama_Petugas,
+                Email: found.Email || '',
+                Role: found.Role,
+                pinBaru: '',
+                Status_Aktif: 'Tidak Aktif'
+              });
+              toast('Sesi @' + uname + ' dicabut dan status akun diubah menjadi Tidak Aktif.', 'success');
+            } else {
+              toast(r.message || 'Sesi pengguna berhasil dicabut.', 'success');
+            }
+            loadAdminUsers();
+          } else {
+            toast((r && r.message) || 'Gagal mencabut sesi pengguna.', 'error');
+          }
+        } catch (err) {
+          toast('Terjadi kesalahan: ' + (err.message || err), 'error');
+        } finally {
+          b.disabled = false;
+          b.classList.remove('opacity-50');
+        }
       };
     });
 
