@@ -13,75 +13,41 @@
   <link rel="icon" type="image/svg+xml" href="./img/logo-mahkamah-agung.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            "background": "#f9f9ff",
-            "surface": "#f9f9ff",
-            "surface-bright": "#f9f9ff",
-            "surface-dim": "#d3daef",
-            "surface-variant": "#dce2f7",
-            "surface-container-lowest": "#ffffff",
-            "surface-container-low": "#f1f3ff",
-            "surface-container": "#e9edff",
-            "surface-container-high": "#e1e8fd",
-            "surface-container-highest": "#dce2f7",
-            "surface-tint": "#3f6653",
-            "on-surface": "#141b2b",
-            "on-surface-variant": "#414844",
-            "on-background": "#141b2b",
-            "inverse-surface": "#293040",
-            "inverse-on-surface": "#edf0ff",
-            "outline": "#717973",
-            "outline-variant": "#c1c8c2",
-            "primary": "#012d1d",
-            "on-primary": "#ffffff",
-            "primary-container": "#1b4332",
-            "on-primary-container": "#86af99",
-            "inverse-primary": "#a5d0b9",
-            "primary-fixed": "#c1ecd4",
-            "primary-fixed-dim": "#a5d0b9",
-            "on-primary-fixed": "#002114",
-            "on-primary-fixed-variant": "#274e3d",
-            "secondary": "#795900",
-            "on-secondary": "#ffffff",
-            "secondary-container": "#ffc641",
-            "on-secondary-container": "#715300",
-            "secondary-fixed": "#ffdfa0",
-            "secondary-fixed-dim": "#f6be39",
-            "on-secondary-fixed": "#261a00",
-            "on-secondary-fixed-variant": "#5c4300",
-            "tertiary": "#001e6a",
-            "on-tertiary": "#ffffff",
-            "tertiary-container": "#00309d",
-            "on-tertiary-container": "#8aa2ff",
-            "tertiary-fixed": "#dce1ff",
-            "tertiary-fixed-dim": "#b7c4ff",
-            "on-tertiary-fixed": "#001551",
-            "on-tertiary-fixed-variant": "#0039b5",
-            "error": "#ba1a1a",
-            "on-error": "#ffffff",
-            "error-container": "#ffdad6",
-            "on-error-container": "#93000a"
-          },
-          fontFamily: {
-            "sans": ["Inter", "sans-serif"],
-            "display": ["Plus Jakarta Sans", "sans-serif"],
-            "mono": ["IBM Plex Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
+  <!-- TURBO v3.1: Tailwind tidak lagi memakai CDN Play (JIT di browser). Diganti CSS statis hasil build di ./css/tailwind.css -->
+  <link rel="stylesheet" href="./css/tailwind.css" />
   <link rel="stylesheet" href="./css/style.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- PERBAIKAN IKON (2026-12-02): definisi lokal .material-symbols-outlined.
+       Link Google Fonts di atas SUDAH benar dan mendefinisikan class ini,
+       jadi penyebab ikon tampil sebagai teks bukan link yang hilang, melainkan
+       class ini kemungkinan ditimpa oleh ./css/style.css (yang dimuat SETELAH
+       link font) atau font gagal dimuat di runtime. Blok ini diletakkan
+       SETELAH style.css agar menang atas override apa pun di sana. -->
+  <style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined' !important;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
   <script defer src="./js/config.js"></script>
   <script defer src="./js/api.js"></script>
   <script defer src="./js/pwa.js"></script>
@@ -1775,7 +1741,7 @@
 
               <div class="sm:col-span-3">
                 <label for="usr-pin" class="block text-[11px] font-bold text-outline uppercase mb-1">PIN / Sandi</label>
-                <input id="usr-pin" type="password" placeholder="PIN baru (min. 4)" class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-white text-xs font-semibold text-on-surface focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" />
+                <input id="usr-pin" type="password" placeholder="PIN baru (min. 6)" class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-white text-xs font-semibold text-on-surface focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" />
               </div>
 
               <div class="sm:col-span-3 flex items-center gap-2">
@@ -2928,11 +2894,11 @@
         </div>
         <div>
           <label for="profil-pin-baru" class="block text-xs font-semibold mb-1">Password / PIN Baru <span class="text-error">*</span></label>
-          <input id="profil-pin-baru" type="password" required minlength="4" placeholder="Minimal 4 karakter (8 untuk akun darurat)" class="w-full h-10 px-3.5 rounded-xl border border-outline-variant text-sm" />
+          <input id="profil-pin-baru" type="password" required minlength="6" placeholder="Minimal 6 karakter (8 untuk akun darurat)" class="w-full h-10 px-3.5 rounded-xl border border-outline-variant text-sm" />
         </div>
         <div>
           <label for="profil-pin-konf" class="block text-xs font-semibold mb-1">Konfirmasi Password / PIN Baru <span class="text-error">*</span></label>
-          <input id="profil-pin-konf" type="password" required minlength="4" placeholder="Ulangi password/PIN baru" class="w-full h-10 px-3.5 rounded-xl border border-outline-variant text-sm" />
+          <input id="profil-pin-konf" type="password" required minlength="6" placeholder="Ulangi password/PIN baru" class="w-full h-10 px-3.5 rounded-xl border border-outline-variant text-sm" />
         </div>
         <label class="inline-flex items-center gap-2 text-xs text-on-surface-variant cursor-pointer select-none">
           <input id="profil-show-pw" type="checkbox" class="rounded border-outline-variant" />

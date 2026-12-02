@@ -1007,6 +1007,40 @@ window.ApiClient = (function () {
     return { handle: handle };
   })();
 
+  // ==========================================================================
+  // TURBO v3.1 (gas-scale-turbo2 §4.7): Pustaka berat (Chart.js, QRCode) TIDAK
+  // lagi dimuat di semua halaman — dimuat sekali saat pertama dibutuhkan.
+  // ==========================================================================
+  const _libPromises = {};
+  function muatLib(url, sudahAda) {
+    if (sudahAda()) return Promise.resolve(true);
+    if (_libPromises[url]) return _libPromises[url];
+    _libPromises[url] = new Promise(function (resolve) {
+      const sc = document.createElement('script');
+      sc.src = url;
+      sc.defer = true;
+      sc.onload = function () { resolve(true); };
+      sc.onerror = function () { delete _libPromises[url]; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return _libPromises[url];
+  }
+  window.EtamuLib = {
+    chart: function () { return muatLib('https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', function () { return typeof window.Chart === 'function'; }); },
+    qr: function () { return muatLib('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', function () { return typeof window.qrcode === 'function'; }); }
+  };
+
+  // Hangatkan server GAS: ping ringan saat halaman dibuka (maks 1x / 4 menit
+  // per tab) agar panggilan boot pertama tidak menanggung cold-start penuh.
+  try {
+    const _wTs = Number(sessionStorage.getItem('etamu_warm_ts') || 0);
+    if (!isDemoMode() && Date.now() - _wTs > 240000) {
+      sessionStorage.setItem('etamu_warm_ts', String(Date.now()));
+      const _gu = getGasUrl();
+      if (_gu) fetch(_gu + (_gu.indexOf('?') > -1 ? '&' : '?') + 'action=ping', { mode: 'no-cors' }).catch(function () {});
+    }
+  } catch (e) {}
+
   return {
     isDemoMode: isDemoMode,
     getGasUrl: getGasUrl,

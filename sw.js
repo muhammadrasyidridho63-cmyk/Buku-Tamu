@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v3.0'; // v3.0: fitur daftar hadir Display TV (v2.3)
+const CACHE_NAME = 'etamu-ptun-pwa-v3.1'; // v3.1: Turbo frontend (CSS Tailwind statis, pustaka lazy)
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const STATIC_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './css/style.css',
+  './css/tailwind.css',
   './img/logo-mahkamah-agung.svg',
   './js/config.js',
   './js/api.js',

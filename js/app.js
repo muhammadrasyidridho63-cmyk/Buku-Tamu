@@ -992,13 +992,18 @@ window.AppUI = (function () {
     // QR Code Verifikasi HMAC
     const verifUrl = window.location.origin + window.location.pathname + '#verifikasi=' + encodeURIComponent(t.ID_Tiket) + '&sig=' + encodeURIComponent(t.Sig || '');
     const qrBox = document.getElementById('tkt-qr-box');
-    if (typeof window.qrcode === 'function') {
+    // TURBO v3.1: QRCode dimuat saat pertama dibutuhkan; selama memuat, kode tiket ditampilkan sebagai teks
+    const gambarQrTiket = function () {
+      if (typeof window.qrcode !== 'function') return false;
       const qr = window.qrcode(0, 'M');
       qr.addData(verifUrl);
       qr.make();
       qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1 });
-    } else {
+      return true;
+    };
+    if (!gambarQrTiket()) {
       qrBox.textContent = t.ID_Tiket;
+      if (window.EtamuLib) window.EtamuLib.qr().then(function () { gambarQrTiket(); });
     }
 
     const openStruk = function () {
@@ -1570,7 +1575,12 @@ window.AppUI = (function () {
   }
 
   function renderDashboardCharts() {
-    if (typeof window.Chart !== 'function' || !state.dash) return;
+    if (!state.dash) return;
+    // TURBO v3.1: Chart.js dimuat saat pertama dibutuhkan (bukan di semua halaman)
+    if (typeof window.Chart !== 'function') {
+      if (window.EtamuLib) window.EtamuLib.chart().then(function (ok) { if (ok) renderDashboardCharts(); });
+      return;
+    }
     const tren = state.dash.trenHarian || [];
     const dist = state.dash.loketDist || {};
     const trenLabels = tren.map(function (t) { return t.tanggal; });
@@ -2979,7 +2989,7 @@ window.AppUI = (function () {
     const iconSubmit = document.getElementById('icon-submit-user');
     if (iconSubmit) iconSubmit.textContent = 'person_add';
     const inpPin = document.getElementById('usr-pin');
-    if (inpPin) inpPin.placeholder = 'PIN baru (min. 4 karakter)';
+    if (inpPin) inpPin.placeholder = 'PIN baru (min. 6 karakter)';
   }
 
   function editUserForm(u) {
@@ -4609,7 +4619,7 @@ window.AppUI = (function () {
       const pinBaru = document.getElementById('profil-pin-baru').value.trim();
       const konf = document.getElementById('profil-pin-konf').value.trim();
       const u = window.ApiClient.getUser();
-      const minLen = (u && u.darurat) ? 8 : 4;
+      const minLen = (u && u.darurat) ? 8 : 6;
 
       if (pinBaru.length < minLen) {
         errEl.textContent = 'Password / PIN baru minimal ' + minLen + ' karakter.';
@@ -5064,6 +5074,21 @@ window.AppUI = (function () {
     } else {
       goView('kiosk');
     }
+    // TURBO v3.1 (gas-scale-turbo2 §4.4): Prefetch niat — kursor/jari mendekati
+    // menu "Dashboard & Laporan" -> datanya diambil lebih dulu (SWR), sehingga
+    // saat diklik tampil seketika. Dibatasi 1x per 60 detik & hanya bila login.
+    let _prefetchDashTs = 0;
+    ['mouseover', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        const el = e.target && e.target.closest ? e.target.closest('[data-nav="dashboard"]') : null;
+        if (!el) return;
+        if (Date.now() - _prefetchDashTs < 60000) return;
+        if (!window.ApiClient || !window.ApiClient.getUser()) return;
+        _prefetchDashTs = Date.now();
+        loadDashboardData();
+      }, { passive: true });
+    });
+
     loadBootPublic(true);
     startAdaptivePolling();
   }

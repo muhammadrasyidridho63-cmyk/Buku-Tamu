@@ -5,7 +5,12 @@
  */
 window.StrukUI = (function () {
   function renderQrSlots(root) {
-    if (!root || typeof window.qrcode !== 'function') return;
+    if (!root) return;
+    // TURBO v3.1: pustaka QR dimuat saat dibutuhkan, lalu slot digambar ulang
+    if (typeof window.qrcode !== 'function') {
+      if (window.EtamuLib) window.EtamuLib.qr().then(function (ok) { if (ok) renderQrSlots(root); });
+      return;
+    }
     const slots = root.querySelectorAll('.thermal-qr-slot');
     slots.forEach(function (el) {
       const val = el.getAttribute('data-qr') || 'PTUN';
@@ -119,6 +124,7 @@ window.StrukUI = (function () {
   }
 
   function pratinjau(opts) {
+    if (window.EtamuLib) window.EtamuLib.qr(); // TURBO v3.1: panaskan pustaka QR sejak pratinjau dibuka
     opts = opts || {};
     const jenis = String(opts.jenis || 'PTSP').toUpperCase();
     const tpl = window.StrukPrinter.getTemplateByJenis(jenis);
