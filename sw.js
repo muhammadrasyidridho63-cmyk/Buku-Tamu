@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v2.9';
+const CACHE_NAME = 'etamu-ptun-pwa-v3.0'; // v3.0: fitur daftar hadir Display TV (v2.3)
 const STATIC_ASSETS = [
   './',
   './index.html',

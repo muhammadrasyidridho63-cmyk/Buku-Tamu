@@ -2664,6 +2664,20 @@
           </div>
         </div>
       </div>
+      <!-- PANEL KEHADIRAN PIHAK (FITUR v2.3) -->
+      <div class="bg-white rounded-xl p-4 sm:p-5 border border-outline-variant flex flex-col gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+          <span class="text-sm font-display font-semibold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-secondary">gavel</span>
+            Kehadiran Pihak Persidangan Hari Ini
+          </span>
+          <div class="flex items-center gap-3">
+            <span id="display-hadir-page" class="text-xs text-outline"></span>
+            <span id="display-hadir-count" class="px-2.5 py-1 rounded-lg bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold">0 Pihak Hadir</span>
+          </div>
+        </div>
+        <div id="display-hadir-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
     </section>
   </main>
 

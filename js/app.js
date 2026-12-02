@@ -654,6 +654,7 @@ window.AppUI = (function () {
     if (state.view === 'sidang') renderJadwalOptions();
     if (state.view === 'pantau') renderPantau();
     renderDisplayQueue(false);
+    renderDisplayHadir();
   }
 
   // ==========================================================================
@@ -4068,6 +4069,68 @@ window.AppUI = (function () {
       nextPtsp: nextPtsp || 'P-000',
       nextSidang: nextSidang || 'S-000'
     };
+  }
+
+  // ==========================================================================
+  // FITUR v2.3: DAFTAR KEHADIRAN PIHAK PERSIDANGAN DI DISPLAY TV
+  // Data dari bootPublic.hadirHariIni (backend v2.3). 6 kartu per halaman,
+  // halaman berganti otomatis tiap 10 detik bila daftarnya panjang.
+  // ==========================================================================
+  const HADIR_PER_HAL = 6;
+  let _hadirPage = 0;
+  let _hadirTimer = null;
+
+  function renderDisplayHadir() {
+    const box = document.getElementById('display-hadir-list');
+    if (!box) return;
+    const list = (state.boot && Array.isArray(state.boot.hadirHariIni)) ? state.boot.hadirHariIni : [];
+
+    const cnt = document.getElementById('display-hadir-count');
+    if (cnt) cnt.textContent = list.length + ' Pihak Hadir';
+    const pg = document.getElementById('display-hadir-page');
+
+    if (_hadirTimer) { clearInterval(_hadirTimer); _hadirTimer = null; }
+
+    if (!list.length) {
+      if (pg) pg.textContent = '';
+      box.innerHTML = '<div class="md:col-span-2 xl:col-span-3 text-sm text-outline text-center py-6">Belum ada pihak yang tercatat hadir hari ini.</div>';
+      return;
+    }
+
+    const pages = Math.ceil(list.length / HADIR_PER_HAL);
+    if (_hadirPage >= pages) _hadirPage = 0;
+
+    const draw = function () {
+      const slice = list.slice(_hadirPage * HADIR_PER_HAL, (_hadirPage + 1) * HADIR_PER_HAL);
+      box.innerHTML = slice.map(function (r) {
+        const st = String(r.Status_Kehadiran || '');
+        const badgeCls = st === 'Selesai'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (st === 'Hadir di Ruang Tunggu' ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-surface-container text-on-surface-variant');
+        return '<div class="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/50 flex items-start gap-3">' +
+          '<div class="font-mono tabular-nums font-bold text-xl text-primary-container leading-none pt-0.5">' + esc(r.Nomor_Antrean || '-') + '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="font-display font-bold text-sm text-on-surface truncate">' + esc(r.Nama_Lengkap || '-') + '</div>' +
+            '<div class="text-xs text-on-surface-variant truncate mt-0.5">' + esc(r.Peran_Sidang || '-') + ' • ' + esc(r.Nomor_Perkara || '-') + '</div>' +
+            '<div class="flex items-center gap-2 mt-1.5 flex-wrap">' +
+              '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">meeting_room</span>' + esc(r.Ruang_Sidang || 'Ruang Sidang') + '</span>' +
+              '<span class="text-[11px] text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">schedule</span>' + esc(fmtJam(r.Waktu_Masuk)) + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ' + badgeCls + '">' + esc(st || 'Hadir') + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      if (pg) pg.textContent = pages > 1 ? ('Halaman ' + (_hadirPage + 1) + ' / ' + pages) : '';
+    };
+
+    draw();
+    if (pages > 1) {
+      _hadirTimer = setInterval(function () {
+        if (state.view !== 'display') return;
+        _hadirPage = (_hadirPage + 1) % pages;
+        draw();
+      }, 10000);
+    }
   }
 
   function renderDisplayQueue(isNewCall) {
