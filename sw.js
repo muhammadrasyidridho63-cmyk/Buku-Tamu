@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v3.1'; // v3.1: Turbo frontend (CSS Tailwind statis, pustaka lazy)
+const CACHE_NAME = 'etamu-ptun-pwa-v3.3'; // v3.3: foto PTSP dihapus juga (v3.2: foto sidang dihapus)
 const STATIC_ASSETS = [
   './',
   './index.html',

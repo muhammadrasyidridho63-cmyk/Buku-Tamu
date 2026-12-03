@@ -20,18 +20,14 @@ window.AppUI = (function () {
     dash: null,
     activeTiket: null,
     ptspLoket: 'e-Court',
-    ptspFoto: '',
     sidangPeran: 'Penggugat',
     sidangPerkara: '',
-    sidangFoto: '',
     countdownTimer: null,
     countdownSec: 30,
     lastActivity: Date.now(),
     pollTimer: null,
     charts: { tren: null, dist: null },
     pendingRedirectView: null,
-    camTarget: null,
-    camStream: null,
     pendingLogoBase64: ''
   };
 
@@ -710,8 +706,6 @@ window.AppUI = (function () {
     // Reset Form PTSP
     document.getElementById('btn-ptsp-reset').onclick = function () {
       document.getElementById('form-ptsp').reset();
-      state.ptspFoto = '';
-      updateFotoPreview('ptsp', '');
     };
 
     // Submit PTSP
@@ -751,8 +745,7 @@ window.AppUI = (function () {
         instansi: instansi,
         noHp: normalisasiNoHpSubmit(noHp),
         loket: state.ptspLoket,
-        keperluan: keperluan,
-        fotoBase64: state.ptspFoto
+        keperluan: keperluan
       });
 
       btn.disabled = false;
@@ -766,8 +759,6 @@ window.AppUI = (function () {
       toast('Tiket antrean ' + res.data.Nomor_Antrean + ' berhasil diterbitkan!', 'success');
       state.activeTiket = res.data;
       document.getElementById('form-ptsp').reset();
-      state.ptspFoto = '';
-      updateFotoPreview('ptsp', '');
       loadBootPublic(false);
       goView('tiket');
     };
@@ -819,8 +810,7 @@ window.AppUI = (function () {
         peran: state.sidangPeran,
         nomorPerkara: nomorPerkara,
         ruangSidang: 'Belum Ditentukan',
-        agenda: agendaSidang,
-        fotoBase64: state.sidangFoto
+        agenda: agendaSidang
       });
 
       btn.disabled = false;
@@ -835,19 +825,10 @@ window.AppUI = (function () {
       state.activeTiket = res.data;
       document.getElementById('form-sidang').reset();
       state.sidangPerkara = '';
-      state.sidangFoto = '';
-      updateFotoPreview('sidang', '');
       loadBootPublic(false);
       goView('tiket');
     };
 
-    // Kamera handlers
-    document.getElementById('btn-ptsp-kamera').onclick = function () { openKamera('ptsp'); };
-    document.getElementById('btn-sidang-kamera').onclick = function () { openKamera('sidang'); };
-    document.getElementById('btn-ptsp-hapus-foto').onclick = function () { state.ptspFoto = ''; updateFotoPreview('ptsp', ''); };
-    document.getElementById('btn-sidang-hapus-foto').onclick = function () { state.sidangFoto = ''; updateFotoPreview('sidang', ''); };
-    document.getElementById('btn-close-kamera').onclick = closeKamera;
-    document.getElementById('btn-jepret').onclick = captureKamera;
   }
 
   function renderJadwalOptions() {
@@ -898,62 +879,6 @@ window.AppUI = (function () {
         renderJadwalOptions();
       };
     });
-  }
-
-  async function openKamera(target) {
-    state.camTarget = target;
-    const modal = document.getElementById('modal-kamera');
-    const video = document.getElementById('kamera-video');
-    modal.classList.remove('hidden');
-    try {
-      state.camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
-      video.srcObject = state.camStream;
-    } catch (e) {
-      toast('Kamera tidak tersedia atau izin ditolak: ' + e.message, 'warning');
-      closeKamera();
-    }
-  }
-
-  function closeKamera() {
-    document.getElementById('modal-kamera').classList.add('hidden');
-    if (state.camStream) {
-      state.camStream.getTracks().forEach(function (t) { t.stop(); });
-      state.camStream = null;
-    }
-  }
-
-  function captureKamera() {
-    const video = document.getElementById('kamera-video');
-    if (!video.videoWidth) return;
-    const canvas = document.createElement('canvas');
-    const maxW = 640;
-    const scale = Math.min(1, maxW / video.videoWidth);
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-
-    if (state.camTarget === 'ptsp') {
-      state.ptspFoto = dataUrl;
-      updateFotoPreview('ptsp', dataUrl);
-    } else {
-      state.sidangFoto = dataUrl;
-      updateFotoPreview('sidang', dataUrl);
-    }
-    closeKamera();
-    toast('Foto berhasil diambil & dikompresi.', 'success');
-  }
-
-  function updateFotoPreview(target, dataUrl) {
-    const box = document.getElementById(target + '-foto-preview');
-    const delBtn = document.getElementById('btn-' + target + '-hapus-foto');
-    if (dataUrl) {
-      box.innerHTML = '<img src="' + dataUrl + '" alt="Foto" class="w-full h-full object-cover" />';
-      delBtn.classList.remove('hidden');
-    } else {
-      box.innerHTML = '<span class="material-symbols-outlined text-outline">photo_camera</span>';
-      delBtn.classList.add('hidden');
-    }
   }
 
   // ==========================================================================
