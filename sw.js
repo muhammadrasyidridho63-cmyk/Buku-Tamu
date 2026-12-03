@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v3.3'; // v3.3: foto PTSP dihapus juga (v3.2: foto sidang dihapus)
+const CACHE_NAME = 'etamu-ptun-pwa-v3.4'; // v3.4: pendaftaran optimistis (klik langsung ke tiket)
 const STATIC_ASSETS = [
   './',
   './index.html',

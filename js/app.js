@@ -703,6 +703,47 @@ window.AppUI = (function () {
       renderJadwalOptions();
     };
 
+    // v3.4: PENDAFTARAN OPTIMISTIS — klik langsung pindah ke layar tiket memakai nomor
+    // antrean prediksi (sumber yang sama dengan label tombol), pengiriman ke server
+    // berjalan di latar belakang. Saat server menjawab, tiket diganti data asli
+    // (ID, Sig, QR aktif, tombol cetak menyala). Bila server menolak (duplikat/batas),
+    // pengguna dikembalikan ke form dengan isian utuh + pesan error server.
+    let daftarPending = false;
+    function prediksiNomor_(jalur) {
+      const ring = (state.boot && state.boot.ringkasan) || {};
+      const v = jalur === 'PTSP' ? ring.ptspBerikutnya : ring.sidangBerikutnya;
+      if (v) return v;
+      const lbl = document.getElementById(jalur === 'PTSP' ? 'btn-ptsp-submit-label' : 'btn-sidang-submit-label');
+      const m = lbl && lbl.textContent.match(/\(([^)]+)\)/);
+      return m ? m[1] : '—';
+    }
+    function kirimDaftarOptimistis_(o) {
+      if (daftarPending) {
+        toast('Pendaftaran sebelumnya masih diproses server, tunggu sebentar ya.', 'warning');
+        return;
+      }
+      daftarPending = true;
+      state.activeTiket = o.tiket;
+      goView('tiket');
+      window.ApiClient.call(o.action, o.payload).then(function (res) {
+        daftarPending = false;
+        if (!res || !res.success) {
+          toast((res && res.message) || 'Pendaftaran gagal dicatat server.', 'error');
+          if (state.view === 'tiket') goView(o.backView);
+          return;
+        }
+        state.activeTiket = res.data;
+        document.getElementById(o.formId).reset();
+        if (o.onSukses) o.onSukses(res.data);
+        loadBootPublic(false);
+        if (state.view === 'tiket') renderTiketView();
+      }).catch(function () {
+        daftarPending = false;
+        toast('Koneksi ke server gagal. Periksa jaringan lalu coba lagi.', 'error');
+        if (state.view === 'tiket') goView(o.backView);
+      });
+    }
+
     // Reset Form PTSP
     document.getElementById('btn-ptsp-reset').onclick = function () {
       document.getElementById('form-ptsp').reset();
@@ -734,33 +775,39 @@ window.AppUI = (function () {
       }
       if (!valid) return;
 
-      const btn = document.getElementById('btn-ptsp-submit');
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-
       const user = window.ApiClient.getUser();
       const action = user ? 'ptsp.daftarPetugas' : 'daftarPtsp';
-      const res = await window.ApiClient.call(action, {
+      const payload = {
         nama: nama,
         instansi: instansi,
         noHp: normalisasiNoHpSubmit(noHp),
         loket: state.ptspLoket,
         keperluan: keperluan
+      };
+      // v3.4 OPTIMISTIS: langsung ke tiket, server menyusul di latar belakang
+      kirimDaftarOptimistis_({
+        action: action,
+        payload: payload,
+        formId: 'form-ptsp',
+        backView: 'ptsp',
+        tiket: {
+          jalur: 'PTSP',
+          ID_Tiket: '',
+          Sig: '',
+          _pending: true,
+          Waktu_Masuk: new Date().toISOString(),
+          Nomor_Antrean: prediksiNomor_('PTSP'),
+          Nama_Lengkap: nama,
+          Asal_Instansi: instansi,
+          No_HP: payload.noHp,
+          Loket_Tujuan: state.ptspLoket,
+          Keperluan: keperluan,
+          Status_Layanan: 'Menunggu'
+        },
+        onSukses: function (d) {
+          toast('Tiket antrean ' + d.Nomor_Antrean + ' berhasil diterbitkan!', 'success');
+        }
       });
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-70');
-
-      if (!res || !res.success) {
-        toast((res && res.message) || 'Gagal menyimpan registrasi PTSP.', 'error');
-        return;
-      }
-
-      toast('Tiket antrean ' + res.data.Nomor_Antrean + ' berhasil diterbitkan!', 'success');
-      state.activeTiket = res.data;
-      document.getElementById('form-ptsp').reset();
-      loadBootPublic(false);
-      goView('tiket');
     };
 
     // Submit Sidang
@@ -798,35 +845,42 @@ window.AppUI = (function () {
       }
       if (!valid) return;
 
-      const btn = document.getElementById('btn-sidang-submit');
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-
       const user = window.ApiClient.getUser();
       const action = user ? 'sidang.daftarPetugas' : 'daftarSidang';
-      const res = await window.ApiClient.call(action, {
+      const payload = {
         nama: nama,
         noHp: normalisasiNoHpSubmit(noHp),
         peran: state.sidangPeran,
         nomorPerkara: nomorPerkara,
         ruangSidang: 'Belum Ditentukan',
         agenda: agendaSidang
+      };
+      // v3.4 OPTIMISTIS: langsung ke tiket, server menyusul di latar belakang
+      kirimDaftarOptimistis_({
+        action: action,
+        payload: payload,
+        formId: 'form-sidang',
+        backView: 'sidang',
+        tiket: {
+          jalur: 'SIDANG',
+          ID_Tiket: '',
+          Sig: '',
+          _pending: true,
+          Waktu_Masuk: new Date().toISOString(),
+          Nomor_Antrean: prediksiNomor_('SIDANG'),
+          Nama_Lengkap: nama,
+          No_HP: payload.noHp,
+          Peran_Sidang: state.sidangPeran,
+          Nomor_Perkara: nomorPerkara,
+          Ruang_Sidang: 'Belum Ditentukan',
+          Agenda: agendaSidang,
+          Status_Kehadiran: 'Hadir di Ruang Tunggu'
+        },
+        onSukses: function (d) {
+          state.sidangPerkara = '';
+          toast('Kehadiran Sidang ' + d.Nomor_Antrean + ' berhasil dicatat!', 'success');
+        }
       });
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-70');
-
-      if (!res || !res.success) {
-        toast((res && res.message) || 'Gagal mengonfirmasi kehadiran sidang.', 'error');
-        return;
-      }
-
-      toast('Kehadiran Sidang ' + res.data.Nomor_Antrean + ' berhasil dicatat!', 'success');
-      state.activeTiket = res.data;
-      document.getElementById('form-sidang').reset();
-      state.sidangPerkara = '';
-      loadBootPublic(false);
-      goView('tiket');
     };
 
   }
@@ -911,8 +965,8 @@ window.AppUI = (function () {
     document.getElementById('tkt-label-meta').textContent = isPtsp ? 'Asal Instansi' : 'Nomor Perkara';
     document.getElementById('tkt-val-meta').textContent = isPtsp ? t.Asal_Instansi : t.Nomor_Perkara;
     document.getElementById('tkt-waktu').textContent = fmtTglJam(t.Waktu_Masuk);
-    document.getElementById('tkt-status').textContent = isPtsp ? t.Status_Layanan : t.Status_Kehadiran;
-    document.getElementById('tkt-id-code').textContent = 'KODE TIKET: ' + t.ID_Tiket;
+    document.getElementById('tkt-status').textContent = (isPtsp ? t.Status_Layanan : t.Status_Kehadiran) + (t._pending ? ' • Menyimpan ke server…' : '');
+    document.getElementById('tkt-id-code').textContent = t._pending ? 'KODE TIKET: MENUNGGU KONFIRMASI SERVER…' : ('KODE TIKET: ' + t.ID_Tiket);
 
     // QR Code Verifikasi HMAC
     const verifUrl = window.location.origin + window.location.pathname + '#verifikasi=' + encodeURIComponent(t.ID_Tiket) + '&sig=' + encodeURIComponent(t.Sig || '');
@@ -926,12 +980,18 @@ window.AppUI = (function () {
       qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1 });
       return true;
     };
-    if (!gambarQrTiket()) {
+    if (t._pending) {
+      qrBox.textContent = 'Menunggu konfirmasi server…';
+    } else if (!gambarQrTiket()) {
       qrBox.textContent = t.ID_Tiket;
       if (window.EtamuLib) window.EtamuLib.qr().then(function () { gambarQrTiket(); });
     }
 
     const openStruk = function () {
+      if (t._pending) {
+        toast('Tiket masih dikonfirmasi ke server, tunggu sebentar ya.', 'warning');
+        return;
+      }
       const dict = window.StrukEngine.dataTiketStruk(t, cfg);
       window.StrukUI.pratinjau({
         jenis: isPtsp ? 'PTSP' : 'SIDANG',
@@ -941,10 +1001,17 @@ window.AppUI = (function () {
       });
     };
 
-    document.getElementById('btn-tkt-cetak').onclick = openStruk;
+    const btnCetak = document.getElementById('btn-tkt-cetak');
+    btnCetak.classList.toggle('opacity-50', !!t._pending);
+    btnCetak.onclick = openStruk;
     const btnWa = document.getElementById('btn-tkt-wa');
     if (btnWa) {
+      btnWa.classList.toggle('opacity-50', !!t._pending);
       btnWa.onclick = function () {
+        if (t._pending) {
+          toast('Tiket masih dikonfirmasi ke server, tunggu sebentar ya.', 'warning');
+          return;
+        }
         const dict = window.StrukEngine.dataTiketStruk(t, cfg);
         const tpl = window.StrukPrinter.getTemplateByJenis(isPtsp ? 'PTSP' : 'SIDANG');
         const lines = window.StrukEngine.parseLines((tpl && tpl.Isi_Direktif) || '', dict, 58);
@@ -956,9 +1023,9 @@ window.AppUI = (function () {
     }
     document.getElementById('btn-tkt-selesai').onclick = function () { goView('kiosk'); };
 
-    // Countdown kembali ke Kiosk jika mode Kiosk publik
+    // Countdown kembali ke Kiosk jika mode Kiosk publik (v3.4: jangan jalan saat tiket masih menunggu konfirmasi server)
     if (state.countdownTimer) clearInterval(state.countdownTimer);
-    if (!window.ApiClient.getUser()) {
+    if (!window.ApiClient.getUser() && !t._pending) {
       state.countdownSec = Number(cfg.AUTO_RESET_DETIK || 30);
       document.getElementById('tkt-countdown').textContent = state.countdownSec;
       state.countdownTimer = setInterval(function () {
