@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v3.4'; // v3.4: pendaftaran optimistis (klik langsung ke tiket)
+const CACHE_NAME = 'etamu-ptun-pwa-v3.5'; // v3.5: jalur Tamu Pimpinan (v3.4: pendaftaran optimistis)
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -88,7 +88,7 @@ window.ApiClient = (function () {
    * Mencegah 1 aksi tulis menghapus seluruh cache SWR milik tab/modul lain.
    */
   function invalidateSwrForAction(action) {
-    if (/^(daftarPtsp|daftarSidang|ptsp\.|sidang\.|tamu\.)/i.test(action)) {
+    if (/^(daftarPtsp|daftarSidang|daftarPimpinan|ptsp\.|sidang\.|pimpinan\.|tamu\.)/i.test(action)) {
       swrClearPrefix('bootPublic');
       swrClearPrefix('pantau_boot');
       swrClearPrefix('admin_dash_');
@@ -259,6 +259,7 @@ window.ApiClient = (function () {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
+          if (parsed && !Array.isArray(parsed.pimpinan)) parsed.pimpinan = [];
           if (parsed && Array.isArray(parsed.users)) {
             const hasSidang = parsed.users.some(function (u) { return String(u.Username).toLowerCase() === 'sidang'; });
             if (!hasSidang) {
@@ -280,6 +281,13 @@ window.ApiClient = (function () {
           JAM_LAYANAN: '08.00 - 15.00 WIB',
           PREFIX_PTSP: 'P-',
           PREFIX_SIDANG: 'S-',
+          PREFIX_PIMPINAN: 'TP-',
+          PEJABAT_PIMPINAN_JSON: JSON.stringify([
+            { nama: 'Ketua', keterangan: 'Ketua Pengadilan' },
+            { nama: 'Wakil Ketua', keterangan: 'Wakil Ketua Pengadilan' },
+            { nama: 'Panitera', keterangan: 'Panitera' },
+            { nama: 'Sekretaris', keterangan: 'Sekretaris' }
+          ]),
           CATATAN_KAKI_STRUK: 'Simpan struk ini selama berada di lingkungan pengadilan.',
           AUTO_RESET_DETIK: '30',
           LOKET_PTSP_JSON: JSON.stringify([
@@ -367,6 +375,7 @@ window.ApiClient = (function () {
             Petugas_Input: 'Petugas Keamanan Lobi'
           }
         ],
+        pimpinan: [],
         sidang: [
           {
             ID_Tiket: 'SDG-' + cmp + '-001',
@@ -480,6 +489,39 @@ window.ApiClient = (function () {
             ].join('\n'),
             Riwayat_JSON: '[]',
             Updated_At: new Date().toISOString()
+          },
+          {
+            ID_Template: 'TIKET_PIMPINAN',
+            Nama_Template: 'Tiket Antrean Pimpinan Standar',
+            Jenis: 'PIMPINAN',
+            Aktif: 'YA',
+            Versi: 1,
+            Isi_Direktif: [
+              '[C][B]{{SATKER_NAMA}}',
+              '[C]{{SATKER_ALAMAT}}',
+              '[C]{{KODE_UNIT}}',
+              '[=]',
+              '[C]NOMOR ANTREAN PIMPINAN',
+              '[C][2][B]{{NOMOR_ANTREAN}}',
+              '[C][BOX]MENGHADAP {{PEJABAT}}',
+              '[-]',
+              '[LR]Kode Tiket||{{ID_TIKET}}',
+              '[LR]Nama||{{NAMA}}',
+              '[LR]Instansi||{{INSTANSI}}',
+              '[LR]Menghadap||{{PEJABAT}}',
+              '[LR]Tanggal||{{TANGGAL}}',
+              '[LR]Jam Masuk||{{JAM}} WIB',
+              '[LR]Status||{{STATUS}}',
+              '{{?KEPERLUAN}}[-]',
+              '[L]Keperluan: {{KEPERLUAN}}{{/KEPERLUAN}}',
+              '[-]',
+              '[C][QR]{{URL_VERIFIKASI}}',
+              '[C]Pindai QR untuk cek status / check-out',
+              '[C]{{CATATAN_KAKI}}',
+              '[FEED][CUT]'
+            ].join('\n'),
+            Riwayat_JSON: '[]',
+            Updated_At: new Date().toISOString()
           }
         ],
         printer: { lebarMm: 58, metode: 'browser', autoCut: true, beep: false, rangkap: 1, hematKertas: false }
@@ -507,7 +549,9 @@ window.ApiClient = (function () {
       if (action === 'bootPublic') {
         const ptspToday = db.ptsp.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); });
         const sidangToday = db.sidang.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); });
+        const pimpinanToday = (db.pimpinan || []).filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); });
         const dilayani = ptspToday.filter(function (r) { return r.Status_Layanan === 'Dilayani'; });
+        const dilayaniPim = pimpinanToday.filter(function (r) { return r.Status_Layanan === 'Dilayani'; });
         return {
           success: true,
           demo: true,
@@ -523,8 +567,12 @@ window.ApiClient = (function () {
               sidangTotal: sidangToday.length,
               sidangMenunggu: sidangToday.filter(function (r) { return r.Status_Kehadiran === 'Hadir di Ruang Tunggu'; }).length,
               sidangBerikutnya: db.pengaturan.PREFIX_SIDANG + String(sidangToday.length + 1).padStart(3, '0'),
-              totalHariIni: ptspToday.length + sidangToday.length,
-              totalSelesai: ptspToday.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length + sidangToday.filter(function (r) { return r.Status_Kehadiran === 'Selesai'; }).length
+              pimpinanTotal: pimpinanToday.length,
+              pimpinanMenunggu: pimpinanToday.filter(function (r) { return r.Status_Layanan === 'Menunggu'; }).length,
+              pimpinanBerjalan: dilayaniPim.length ? dilayaniPim[dilayaniPim.length - 1].Nomor_Antrean : (pimpinanToday.length ? pimpinanToday[pimpinanToday.length - 1].Nomor_Antrean : 'TP-000'),
+              pimpinanBerikutnya: (db.pengaturan.PREFIX_PIMPINAN || 'TP-') + String(pimpinanToday.length + 1).padStart(3, '0'),
+              totalHariIni: ptspToday.length + sidangToday.length + pimpinanToday.length,
+              totalSelesai: ptspToday.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length + sidangToday.filter(function (r) { return r.Status_Kehadiran === 'Selesai'; }).length + pimpinanToday.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length
             },
             struk: { templates: db.templates, printer: db.printer },
             serverWib: new Date().toISOString()
@@ -589,6 +637,35 @@ window.ApiClient = (function () {
         db.sidang.push(item);
         saveDb(db);
         return { success: true, data: item, message: 'Kehadiran Sidang berhasil dikonfirmasi!' };
+      }
+
+      if (action === 'daftarPimpinan' || action === 'pimpinan.daftarPetugas') {
+        if (!data.nama || !data.instansi || !data.pejabat) return { success: false, message: 'Nama, Instansi, dan Pejabat tujuan wajib diisi.' };
+        if (!Array.isArray(db.pimpinan)) db.pimpinan = [];
+        const todayCountP = db.pimpinan.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); }).length;
+        const seqP = todayCountP + 1;
+        const padP = String(seqP).padStart(3, '0');
+        const itemP = {
+          jalur: 'PIMPINAN',
+          ID_Tiket: 'PMN-' + cmp + '-' + padP,
+          Waktu_Masuk: new Date().toISOString(),
+          Waktu_Keluar: '',
+          Nomor_Antrean: (db.pengaturan.PREFIX_PIMPINAN || 'TP-') + padP,
+          Nama_Lengkap: data.nama.trim(),
+          Asal_Instansi: data.instansi.trim(),
+          No_HP: data.noHp || '',
+          Pejabat_Tujuan: data.pejabat,
+          Keperluan: data.keperluan || '',
+          Status_Layanan: 'Menunggu',
+          Link_Foto: '',
+          Petugas_Input: action === 'pimpinan.daftarPetugas' ? 'Petugas' : 'Mandiri',
+          Antrean_Depan: db.pimpinan.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd) && r.Status_Layanan === 'Menunggu'; }).length,
+          Estimasi_Menit: 6,
+          Sig: 'DEMO' + padP
+        };
+        db.pimpinan.push(itemP);
+        saveDb(db);
+        return { success: true, data: itemP, message: 'Registrasi Tamu Pimpinan berhasil!' };
       }
 
       if (action === 'auth.login') {
@@ -673,10 +750,11 @@ window.ApiClient = (function () {
       if (action === 'panggilBantuan') return { success: true, data: { timestamp: new Date().toISOString() }, message: 'Petugas dipanggil (Simulasi).' };
 
       if (action === 'verifikasi') {
-        const all = db.ptsp.concat(db.sidang);
+        const all = db.ptsp.concat(db.sidang).concat(db.pimpinan || []);
         const f = all.find(function (x) { return x.ID_Tiket === data.id; });
         if (!f) return { success: false, message: 'Tiket tidak ditemukan.' };
         const isPtsp = f.ID_Tiket.indexOf('PTSP-') === 0;
+        const isPimpinan = f.ID_Tiket.indexOf('PMN-') === 0;
         return {
           success: true,
           data: {
@@ -684,9 +762,9 @@ window.ApiClient = (function () {
             ID_Tiket: f.ID_Tiket,
             Nomor_Antrean: f.Nomor_Antrean,
             Nama_Lengkap: f.Nama_Lengkap,
-            Jalur: isPtsp ? 'PTSP' : 'SIDANG',
-            Tujuan: isPtsp ? ('Loket ' + f.Loket_Tujuan) : (f.Nomor_Perkara + ' (' + f.Ruang_Sidang + ')'),
-            Status: isPtsp ? f.Status_Layanan : f.Status_Kehadiran,
+            Jalur: isPimpinan ? 'PIMPINAN' : (isPtsp ? 'PTSP' : 'SIDANG'),
+            Tujuan: isPimpinan ? ('Menghadap ' + f.Pejabat_Tujuan) : (isPtsp ? ('Loket ' + f.Loket_Tujuan) : (f.Nomor_Perkara + ' (' + f.Ruang_Sidang + ')')),
+            Status: (isPtsp || isPimpinan) ? f.Status_Layanan : f.Status_Kehadiran,
             Waktu_Masuk: f.Waktu_Masuk,
             Waktu_Keluar: f.Waktu_Keluar || ''
           }
@@ -700,6 +778,7 @@ window.ApiClient = (function () {
             tanggal: ymd,
             ptsp: db.ptsp.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); }).map(function (r) { return Object.assign({ jalur: 'PTSP' }, r); }),
             sidang: db.sidang.filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); }).map(function (r) { return Object.assign({ jalur: 'SIDANG' }, r); }),
+            pimpinan: (db.pimpinan || []).filter(function (r) { return isSameLocalDay(r.Waktu_Masuk, ymd); }).map(function (r) { return Object.assign({ jalur: 'PIMPINAN' }, r); }),
             jadwal: db.jadwal.filter(function (j) { return j.Tanggal === ymd && j.Status_Jadwal !== 'Dihapus'; }),
             serverWib: new Date().toISOString()
           }
@@ -707,10 +786,10 @@ window.ApiClient = (function () {
       }
 
       if (action === 'tamu.ubahStatus') {
-        const list = data.jalur === 'PTSP' ? db.ptsp : db.sidang;
+        const list = data.jalur === 'PTSP' ? db.ptsp : (data.jalur === 'PIMPINAN' ? (db.pimpinan || []) : db.sidang);
         const item = list.find(function (r) { return r.ID_Tiket === data.idTiket; });
         if (!item) return { success: false, message: 'Tiket tidak ditemukan.' };
-        if (data.jalur === 'PTSP') item.Status_Layanan = data.status;
+        if (data.jalur === 'PTSP' || data.jalur === 'PIMPINAN') item.Status_Layanan = data.status;
         else {
           item.Status_Kehadiran = data.status;
           if (data.ruangSidang) item.Ruang_Sidang = data.ruangSidang;
@@ -721,7 +800,7 @@ window.ApiClient = (function () {
       }
 
       if (action === 'tamu.checkout') {
-        const list = (data.jalur === 'PTSP' || String(data.idTiket).indexOf('PTSP-') === 0) ? db.ptsp : db.sidang;
+        const list = (data.jalur === 'PIMPINAN' || String(data.idTiket).indexOf('PMN-') === 0) ? (db.pimpinan || []) : ((data.jalur === 'PTSP' || String(data.idTiket).indexOf('PTSP-') === 0) ? db.ptsp : db.sidang);
         const item = list.find(function (r) { return r.ID_Tiket === data.idTiket; });
         if (!item) return { success: false, message: 'Tiket tidak ditemukan.' };
         item.Waktu_Keluar = new Date().toISOString();
@@ -744,9 +823,11 @@ window.ApiClient = (function () {
 
         const rawPtsp = Array.isArray(db.ptsp) ? db.ptsp : [];
         const rawSidang = Array.isArray(db.sidang) ? db.sidang : [];
+        const rawPimpinan = Array.isArray(db.pimpinan) ? db.pimpinan : [];
 
-        const ptsp = (data.jalur === 'SIDANG') ? [] : rawPtsp.filter(function (r) { return inRange(r.Waktu_Masuk); });
-        const sidang = (data.jalur === 'PTSP') ? [] : rawSidang.filter(function (r) { return inRange(r.Waktu_Masuk); });
+        const ptsp = (data.jalur === 'SIDANG' || data.jalur === 'PIMPINAN') ? [] : rawPtsp.filter(function (r) { return inRange(r.Waktu_Masuk); });
+        const sidang = (data.jalur === 'PTSP' || data.jalur === 'PIMPINAN') ? [] : rawSidang.filter(function (r) { return inRange(r.Waktu_Masuk); });
+        const pimpinan = (data.jalur === 'PTSP' || data.jalur === 'SIDANG') ? [] : rawPimpinan.filter(function (r) { return inRange(r.Waktu_Masuk); });
 
         const dailyMap = {};
         ptsp.forEach(function (r) {
@@ -769,13 +850,19 @@ window.ApiClient = (function () {
         ptsp.forEach(function (r) { loketDist[r.Loket_Tujuan] = (loketDist[r.Loket_Tujuan] || 0) + 1; });
         const peranDist = {};
         sidang.forEach(function (r) { peranDist[r.Peran_Sidang] = (peranDist[r.Peran_Sidang] || 0) + 1; });
+        pimpinan.forEach(function (r) {
+          const d = String(r.Waktu_Masuk || '').slice(0, 10);
+          if (!dailyMap[d]) dailyMap[d] = { tanggal: d, ptsp: 0, sidang: 0, pimpinan: 0 };
+          dailyMap[d].pimpinan = (dailyMap[d].pimpinan || 0) + 1;
+        });
         const combined = ptsp.map(function (r) { return Object.assign({ jalur: 'PTSP' }, r); })
           .concat(sidang.map(function (r) { return Object.assign({ jalur: 'SIDANG' }, r); }))
+          .concat(pimpinan.map(function (r) { return Object.assign({ jalur: 'PIMPINAN' }, r); }))
           .sort(function (a, b) { return new Date(b.Waktu_Masuk) - new Date(a.Waktu_Masuk); });
         return {
           success: true,
           data: {
-            kpi: { totalPengunjung: ptsp.length + sidang.length, totalPtsp: ptsp.length, totalSidang: sidang.length, rataDurasiMenit: 11.4 },
+            kpi: { totalPengunjung: ptsp.length + sidang.length + pimpinan.length, totalPtsp: ptsp.length, totalSidang: sidang.length, totalPimpinan: pimpinan.length, rataDurasiMenit: 11.4 },
             trenHarian: Object.keys(dailyMap).sort().map(function (k) { return dailyMap[k]; }),
             loketDist: loketDist,
             peranDist: peranDist,

@@ -21,6 +21,7 @@ window.AppUI = (function () {
     activeTiket: null,
     ptspLoket: 'e-Court',
     sidangPeran: 'Penggugat',
+    pimpinanPejabat: 'Ketua',
     sidangPerkara: '',
     countdownTimer: null,
     countdownSec: 30,
@@ -164,6 +165,75 @@ window.AppUI = (function () {
       } catch (e) {}
     }
     return DEFAULT_LOKET_PTSP.slice();
+  }
+
+  // FITUR v3.5: Jalur Tamu Pimpinan (Ketua / Wakil Ketua / Panitera / Sekretaris)
+  const DEFAULT_PIMPINAN = [
+    { nama: 'Ketua', keterangan: 'Ketua Pengadilan' },
+    { nama: 'Wakil Ketua', keterangan: 'Wakil Ketua Pengadilan' },
+    { nama: 'Panitera', keterangan: 'Panitera' },
+    { nama: 'Sekretaris', keterangan: 'Sekretaris' }
+  ];
+
+  function getPejabatPimpinanList() {
+    const raw = state.boot && state.boot.pengaturan && state.boot.pengaturan.PEJABAT_PIMPINAN_JSON;
+    if (raw) {
+      try {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch (e) {}
+    }
+    return DEFAULT_PIMPINAN.slice();
+  }
+
+  function getPejabatIcon(nama) {
+    const k = String(nama || '').toLowerCase();
+    if (k.indexOf('wakil') > -1) return 'account_balance';
+    if (k.indexOf('ketua') > -1) return 'gavel';
+    if (k.indexOf('panitera') > -1) return 'stylus_note';
+    if (k.indexOf('sekretaris') > -1) return 'folder_shared';
+    return 'person';
+  }
+
+  function renderKioskPejabatPills() {
+    const box = document.getElementById('kiosk-pejabat-pills');
+    if (!box) return;
+    box.innerHTML = getPejabatPimpinanList().map(function (p) {
+      return '<span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface">' + esc(p.nama) + '</span>';
+    }).join('');
+  }
+
+  function renderPimpinanGrid() {
+    const grid = document.getElementById('pimpinan-pejabat-grid');
+    if (!grid) return;
+    const list = getPejabatPimpinanList();
+    const stillExists = list.some(function (p) { return p.nama === state.pimpinanPejabat; });
+    if (!stillExists && list.length) {
+      state.pimpinanPejabat = list[0].nama;
+    }
+
+    const selLabel = document.getElementById('pimpinan-pejabat-terpilih');
+    if (selLabel) selLabel.textContent = (state.pimpinanPejabat || '-') + ' Terpilih';
+
+    grid.innerHTML = list.map(function (p) {
+      const active = p.nama === state.pimpinanPejabat;
+      const icon = getPejabatIcon(p.nama);
+      return '<button type="button" data-pejabat="' + esc(p.nama) + '" class="pejabat-card flex items-center gap-2 px-3 py-3 rounded-lg text-left transition-all ' +
+        (active ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low text-on-surface hover:bg-surface-container') + '">' +
+        '<span class="material-symbols-outlined text-[20px] shrink-0 ' + (active ? 'text-secondary-fixed' : 'text-outline') + '">' + icon + '</span>' +
+        '<div class="flex flex-col min-w-0">' +
+          '<span class="font-display ' + (active ? 'font-bold' : 'font-semibold') + ' text-sm leading-tight truncate">' + esc(p.nama) + '</span>' +
+          '<span class="text-[11px] leading-tight truncate ' + (active ? 'opacity-80' : 'text-outline') + '">' + esc(p.keterangan || 'Pimpinan') + '</span>' +
+        '</div>' +
+      '</button>';
+    }).join('');
+
+    grid.querySelectorAll('.pejabat-card').forEach(function (card) {
+      card.onclick = function () {
+        state.pimpinanPejabat = card.getAttribute('data-pejabat');
+        renderPimpinanGrid();
+      };
+    });
   }
 
   function getLoketIcon(kode, idx) {
@@ -336,11 +406,12 @@ window.AppUI = (function () {
     }
 
     state.view = target;
-    const views = ['kiosk', 'ptsp', 'sidang', 'tiket', 'pantau', 'dashboard', 'display'];
+    const views = ['kiosk', 'ptsp', 'sidang', 'pimpinan', 'tiket', 'pantau', 'dashboard', 'display'];
     const mapId = {
       kiosk: 'view-kiosk',
       ptsp: 'view-form-ptsp',
       sidang: 'view-form-sidang',
+      pimpinan: 'view-form-pimpinan',
       tiket: 'view-tiket',
       pantau: 'view-pantau',
       dashboard: 'view-dashboard',
@@ -630,9 +701,20 @@ window.AppUI = (function () {
 
     const nextPtsp = ring.ptspBerikutnya || 'P-001';
     const nextSidang = ring.sidangBerikutnya || 'S-001';
+    const nextPimpinan = ring.pimpinanBerikutnya || 'TP-001';
     document.getElementById('ptsp-next-badge').textContent = nextPtsp;
     document.getElementById('btn-ptsp-submit-label').textContent = 'Terbitkan Tiket Antrean (' + nextPtsp + ')';
     document.getElementById('btn-sidang-submit-label').textContent = 'Konfirmasi Kehadiran (' + nextSidang + ')';
+    const pimBadge = document.getElementById('pimpinan-next-badge');
+    if (pimBadge) pimBadge.textContent = nextPimpinan;
+    const pimLabel = document.getElementById('btn-pimpinan-submit-label');
+    if (pimLabel) pimLabel.textContent = 'Terbitkan Tiket Antrean (' + nextPimpinan + ')';
+    const pimBerjalan = document.getElementById('kiosk-pimpinan-berjalan');
+    if (pimBerjalan) pimBerjalan.textContent = ring.pimpinanBerjalan || 'TP-000';
+    const pimMenunggu = document.getElementById('kiosk-pimpinan-menunggu');
+    if (pimMenunggu) pimMenunggu.textContent = (ring.pimpinanMenunggu || 0) + ' Orang';
+    const statPimpinan = document.getElementById('kiosk-stat-pimpinan');
+    if (statPimpinan) statPimpinan.textContent = (ring.pimpinanTotal || 0) + ' Orang';
 
     if (d.struk) {
       window.StrukPrinter.pasang({
@@ -645,6 +727,8 @@ window.AppUI = (function () {
     renderPtspLoketGrid();
     renderKioskPeranPills();
     renderSidangPeranGrid();
+    renderKioskPejabatPills();
+    renderPimpinanGrid();
     renderRuangSidangSelects();
     applyFooterSettings();
     if (state.view === 'sidang') renderJadwalOptions();
@@ -690,11 +774,14 @@ window.AppUI = (function () {
     renderPtspLoketGrid();
     renderKioskPeranPills();
     renderSidangPeranGrid();
+    renderKioskPejabatPills();
+    renderPimpinanGrid();
     renderRuangSidangSelects();
 
     // Format otomatis penulisan nomor WhatsApp / HP (812-3456-7890)
     bindInputNomorWa(document.getElementById('ptsp-hp'));
     bindInputNomorWa(document.getElementById('sidang-hp'));
+    bindInputNomorWa(document.getElementById('pimpinan-hp'));
 
     // Pencarian Jadwal Sidang
     const cariPerkara = document.getElementById('sidang-cari-perkara');
@@ -711,9 +798,9 @@ window.AppUI = (function () {
     let daftarPending = false;
     function prediksiNomor_(jalur) {
       const ring = (state.boot && state.boot.ringkasan) || {};
-      const v = jalur === 'PTSP' ? ring.ptspBerikutnya : ring.sidangBerikutnya;
+      const v = jalur === 'PTSP' ? ring.ptspBerikutnya : (jalur === 'PIMPINAN' ? ring.pimpinanBerikutnya : ring.sidangBerikutnya);
       if (v) return v;
-      const lbl = document.getElementById(jalur === 'PTSP' ? 'btn-ptsp-submit-label' : 'btn-sidang-submit-label');
+      const lbl = document.getElementById(jalur === 'PTSP' ? 'btn-ptsp-submit-label' : (jalur === 'PIMPINAN' ? 'btn-pimpinan-submit-label' : 'btn-sidang-submit-label'));
       const m = lbl && lbl.textContent.match(/\(([^)]+)\)/);
       return m ? m[1] : '—';
     }
@@ -883,6 +970,73 @@ window.AppUI = (function () {
       });
     };
 
+    // Submit Pimpinan (v3.5: jalur Tamu Pimpinan — menghadap Ketua/Wakil Ketua/Panitera/Sekretaris)
+    const formPimpinan = document.getElementById('form-pimpinan');
+    if (formPimpinan) formPimpinan.onsubmit = async function (e) {
+      e.preventDefault();
+      const nama = document.getElementById('pimpinan-nama').value.trim();
+      const instansi = document.getElementById('pimpinan-instansi').value.trim();
+      const noHp = document.getElementById('pimpinan-hp').value.trim();
+      const keperluan = document.getElementById('pimpinan-keperluan').value.trim();
+
+      const errNama = document.getElementById('err-pimpinan-nama');
+      const errInst = document.getElementById('err-pimpinan-instansi');
+      [errNama, errInst].forEach(function (el) { if (el) el.classList.add('hidden'); });
+      let valid = true;
+      if (!nama) {
+        errNama.textContent = 'Nama lengkap wajib diisi agar dapat dipanggil.';
+        errNama.classList.remove('hidden');
+        valid = false;
+      }
+      if (!instansi) {
+        errInst.textContent = 'Asal instansi atau tulis "Pribadi" wajib diisi.';
+        errInst.classList.remove('hidden');
+        valid = false;
+      }
+      if (!valid) return;
+
+      const user = window.ApiClient.getUser();
+      const action = user ? 'pimpinan.daftarPetugas' : 'daftarPimpinan';
+      const payload = {
+        nama: nama,
+        instansi: instansi,
+        noHp: normalisasiNoHpSubmit(noHp),
+        pejabat: state.pimpinanPejabat,
+        keperluan: keperluan
+      };
+      // v3.4 OPTIMISTIS: langsung ke tiket, server menyusul di latar belakang
+      kirimDaftarOptimistis_({
+        action: action,
+        payload: payload,
+        formId: 'form-pimpinan',
+        backView: 'pimpinan',
+        tiket: {
+          jalur: 'PIMPINAN',
+          ID_Tiket: '',
+          Sig: '',
+          _pending: true,
+          Waktu_Masuk: new Date().toISOString(),
+          Nomor_Antrean: prediksiNomor_('PIMPINAN'),
+          Nama_Lengkap: nama,
+          Asal_Instansi: instansi,
+          No_HP: payload.noHp,
+          Pejabat_Tujuan: state.pimpinanPejabat,
+          Keperluan: keperluan,
+          Status_Layanan: 'Menunggu'
+        },
+        onSukses: function (d) {
+          toast('Tiket antrean ' + d.Nomor_Antrean + ' (menghadap ' + d.Pejabat_Tujuan + ') berhasil diterbitkan!', 'success');
+        }
+      });
+    };
+
+    const btnPimpinanReset = document.getElementById('btn-pimpinan-reset');
+    if (btnPimpinanReset) btnPimpinanReset.onclick = function () {
+      document.getElementById('form-pimpinan').reset();
+      state.pimpinanPejabat = getPejabatPimpinanList().length ? getPejabatPimpinanList()[0].nama : 'Ketua';
+      renderPimpinanGrid();
+    };
+
   }
 
   function renderJadwalOptions() {
@@ -953,19 +1107,23 @@ window.AppUI = (function () {
 
     const cfg = (state.boot && state.boot.pengaturan) ? state.boot.pengaturan : {};
     const isPtsp = t.jalur === 'PTSP' || String(t.ID_Tiket).indexOf('PTSP-') === 0;
+    const isPimpinan = t.jalur === 'PIMPINAN' || String(t.ID_Tiket).indexOf('PMN-') === 0;
+    const jenisStruk = isPimpinan ? 'PIMPINAN' : (isPtsp ? 'PTSP' : 'SIDANG');
 
     const ruangText = (t.Ruang_Sidang && t.Ruang_Sidang !== 'Belum Ditentukan' && t.Ruang_Sidang !== '-') ? (' (' + t.Ruang_Sidang + ')') : ' (Menunggu Panggilan Ruang)';
     document.getElementById('tkt-satker-nama').textContent = cfg.NAMA_SATKER || 'PENGADILAN TATA USAHA NEGARA';
     document.getElementById('tkt-satker-alamat').textContent = cfg.ALAMAT_SATKER || 'PTSP & Persidangan Terpadu';
     document.getElementById('tkt-nomor-antrean').textContent = t.Nomor_Antrean;
-    document.getElementById('tkt-badge-tujuan').textContent = isPtsp
-      ? ('LOKET PELAYANAN PTSP — ' + t.Loket_Tujuan)
-      : ('PERSIDANGAN — ' + t.Peran_Sidang + ruangText);
+    document.getElementById('tkt-badge-tujuan').textContent = isPimpinan
+      ? ('PIMPINAN — MENGHADAP ' + String(t.Pejabat_Tujuan || '').toUpperCase())
+      : (isPtsp
+        ? ('LOKET PELAYANAN PTSP — ' + t.Loket_Tujuan)
+        : ('PERSIDANGAN — ' + t.Peran_Sidang + ruangText));
     document.getElementById('tkt-nama').textContent = t.Nama_Lengkap;
-    document.getElementById('tkt-label-meta').textContent = isPtsp ? 'Asal Instansi' : 'Nomor Perkara';
-    document.getElementById('tkt-val-meta').textContent = isPtsp ? t.Asal_Instansi : t.Nomor_Perkara;
+    document.getElementById('tkt-label-meta').textContent = isPimpinan ? 'Menghadap' : (isPtsp ? 'Asal Instansi' : 'Nomor Perkara');
+    document.getElementById('tkt-val-meta').textContent = isPimpinan ? (t.Pejabat_Tujuan + (t.Asal_Instansi ? ' • ' + t.Asal_Instansi : '')) : (isPtsp ? t.Asal_Instansi : t.Nomor_Perkara);
     document.getElementById('tkt-waktu').textContent = fmtTglJam(t.Waktu_Masuk);
-    document.getElementById('tkt-status').textContent = (isPtsp ? t.Status_Layanan : t.Status_Kehadiran) + (t._pending ? ' • Menyimpan ke server…' : '');
+    document.getElementById('tkt-status').textContent = ((isPtsp || isPimpinan) ? t.Status_Layanan : t.Status_Kehadiran) + (t._pending ? ' • Menyimpan ke server…' : '');
     document.getElementById('tkt-id-code').textContent = t._pending ? 'KODE TIKET: MENUNGGU KONFIRMASI SERVER…' : ('KODE TIKET: ' + t.ID_Tiket);
 
     // QR Code Verifikasi HMAC
@@ -994,7 +1152,7 @@ window.AppUI = (function () {
       }
       const dict = window.StrukEngine.dataTiketStruk(t, cfg);
       window.StrukUI.pratinjau({
-        jenis: isPtsp ? 'PTSP' : 'SIDANG',
+        jenis: jenisStruk,
         data: dict,
         nomor: t.ID_Tiket,
         waNomor: t.No_HP
@@ -1013,7 +1171,7 @@ window.AppUI = (function () {
           return;
         }
         const dict = window.StrukEngine.dataTiketStruk(t, cfg);
-        const tpl = window.StrukPrinter.getTemplateByJenis(isPtsp ? 'PTSP' : 'SIDANG');
+        const tpl = window.StrukPrinter.getTemplateByJenis(jenisStruk);
         const lines = window.StrukEngine.parseLines((tpl && tpl.Isi_Direktif) || '', dict, 58);
         const msg = window.StrukEngine.renderWaText(lines);
         const hp = String(t.No_HP || '').replace(/[^\d]/g, '');
@@ -1129,6 +1287,7 @@ window.AppUI = (function () {
     if (!state.pantau) return;
     const ptsp = state.pantau.ptsp || [];
     const sidang = state.pantau.sidang || [];
+    const pimpinan = state.pantau.pimpinan || [];
     const jadwal = state.pantau.jadwal || [];
 
     // Update mode tab styles (Stitch Role Switcher)
@@ -1141,13 +1300,16 @@ window.AppUI = (function () {
     });
 
     // KPIs
-    const all = ptsp.concat(sidang);
+    const all = ptsp.concat(sidang).concat(pimpinan);
     const menunggu = ptsp.filter(function (r) { return r.Status_Layanan === 'Menunggu'; }).length +
-      sidang.filter(function (r) { return r.Status_Kehadiran === 'Hadir di Ruang Tunggu'; }).length;
+      sidang.filter(function (r) { return r.Status_Kehadiran === 'Hadir di Ruang Tunggu'; }).length +
+      pimpinan.filter(function (r) { return r.Status_Layanan === 'Menunggu'; }).length;
     const dilayani = ptsp.filter(function (r) { return r.Status_Layanan === 'Dilayani'; }).length +
-      sidang.filter(function (r) { return r.Status_Kehadiran === 'Masuk Ruang Sidang'; }).length;
+      sidang.filter(function (r) { return r.Status_Kehadiran === 'Masuk Ruang Sidang'; }).length +
+      pimpinan.filter(function (r) { return r.Status_Layanan === 'Dilayani'; }).length;
     const selesai = ptsp.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length +
-      sidang.filter(function (r) { return r.Status_Kehadiran === 'Selesai'; }).length;
+      sidang.filter(function (r) { return r.Status_Kehadiran === 'Selesai'; }).length +
+      pimpinan.filter(function (r) { return r.Status_Layanan === 'Selesai'; }).length;
     const digedung = all.filter(function (r) { return !r.Waktu_Keluar; }).length;
 
     document.getElementById('pt-kpi-menunggu').textContent = menunggu;
@@ -1162,8 +1324,10 @@ window.AppUI = (function () {
       chips = ['ALL'].concat(getLoketList().map(function (l) { return l.kode; }));
     } else if (state.pantauMode === 'SIDANG') {
       chips = ['ALL', 'Hadir di Ruang Tunggu', 'Masuk Ruang Sidang', 'Selesai'];
+    } else if (state.pantauMode === 'PIMPINAN') {
+      chips = ['ALL'].concat(getPejabatPimpinanList().map(function (p) { return p.nama; }));
     } else {
-      chips = ['ALL', 'BELUM_CHECKOUT', 'PTSP', 'SIDANG'];
+      chips = ['ALL', 'BELUM_CHECKOUT', 'PTSP', 'SIDANG', 'PIMPINAN'];
     }
     if (chips.indexOf(state.pantauFilter) === -1) state.pantauFilter = 'ALL';
 
@@ -1184,6 +1348,7 @@ window.AppUI = (function () {
     let rows = [];
     if (state.pantauMode === 'PTSP') rows = ptsp.slice();
     else if (state.pantauMode === 'SIDANG') rows = sidang.slice();
+    else if (state.pantauMode === 'PIMPINAN') rows = pimpinan.slice();
     else rows = all.slice();
 
     // Filter by chip & search
@@ -1191,13 +1356,15 @@ window.AppUI = (function () {
     rows = rows.filter(function (r) {
       if (state.pantauMode === 'PTSP' && state.pantauFilter !== 'ALL' && r.Loket_Tujuan !== state.pantauFilter) return false;
       if (state.pantauMode === 'SIDANG' && state.pantauFilter !== 'ALL' && r.Status_Kehadiran !== state.pantauFilter) return false;
+      if (state.pantauMode === 'PIMPINAN' && state.pantauFilter !== 'ALL' && r.Pejabat_Tujuan !== state.pantauFilter) return false;
       if (state.pantauMode === 'SATPAM') {
         if (state.pantauFilter === 'BELUM_CHECKOUT' && r.Waktu_Keluar) return false;
         if (state.pantauFilter === 'PTSP' && r.jalur !== 'PTSP') return false;
         if (state.pantauFilter === 'SIDANG' && r.jalur !== 'SIDANG') return false;
+        if (state.pantauFilter === 'PIMPINAN' && r.jalur !== 'PIMPINAN') return false;
       }
       if (!q) return true;
-      const hay = [r.Nomor_Antrean, r.ID_Tiket, r.Nama_Lengkap, r.Asal_Instansi, r.Loket_Tujuan, r.Nomor_Perkara, r.Peran_Sidang].join(' ').toLowerCase();
+      const hay = [r.Nomor_Antrean, r.ID_Tiket, r.Nama_Lengkap, r.Asal_Instansi, r.Loket_Tujuan, r.Nomor_Perkara, r.Peran_Sidang, r.Pejabat_Tujuan].join(' ').toLowerCase();
       return hay.indexOf(q) > -1;
     });
 
@@ -1209,19 +1376,29 @@ window.AppUI = (function () {
     } else {
       tbody.innerHTML = rows.map(function (r) {
         const isPtsp = r.jalur === 'PTSP';
-        const status = isPtsp ? r.Status_Layanan : r.Status_Kehadiran;
-        const subMeta = isPtsp ? esc(r.Asal_Instansi) : (esc(r.Peran_Sidang) + ' • ' + esc(r.No_HP || '-'));
+        const isPimpinan = r.jalur === 'PIMPINAN';
+        const status = (isPtsp || isPimpinan) ? r.Status_Layanan : r.Status_Kehadiran;
+        const subMeta = isPimpinan ? (esc(r.Asal_Instansi) + ' • ' + esc(r.No_HP || '-')) : (isPtsp ? esc(r.Asal_Instansi) : (esc(r.Peran_Sidang) + ' • ' + esc(r.No_HP || '-')));
         const hasRuang = r.Ruang_Sidang && r.Ruang_Sidang !== 'Belum Ditentukan' && r.Ruang_Sidang !== '-';
-        const tujuan = isPtsp
+        const tujuan = isPimpinan
+          ? ('<div class="font-semibold text-on-surface">Menghadap ' + esc(r.Pejabat_Tujuan) + '</div><div class="text-xs text-on-surface-variant">' + esc(r.Keperluan || '-') + '</div>')
+          : (isPtsp
           ? ('<div class="font-semibold text-on-surface">Loket ' + esc(r.Loket_Tujuan) + '</div><div class="text-xs text-on-surface-variant">' + esc(r.Keperluan || '-') + '</div>')
           : ('<div class="font-semibold text-on-surface">' + esc(r.Nomor_Perkara) + '</div>' +
              (hasRuang
                ? ('<div class="text-xs font-semibold text-primary-container flex items-center gap-1 mt-0.5"><span class="material-symbols-outlined text-[14px]">meeting_room</span>' + esc(r.Ruang_Sidang) + '</div>')
                : '<div class="mt-0.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Ruang Belum Ditentukan</span></div>')
-            );
+            ));
 
         let aksiHtml = '';
-        if (isPtsp) {
+        if (isPimpinan) {
+          if (status === 'Menunggu') {
+            aksiHtml += '<button type="button" data-act="layani" data-id="' + esc(r.ID_Tiket) + '" data-jalur="PIMPINAN" class="act-btn px-3 h-9 rounded-lg bg-primary-container hover:bg-primary text-white text-xs font-bold">Panggil Menghadap</button>';
+          } else if (status === 'Dilayani') {
+            aksiHtml += '<button type="button" data-act="panggil" data-id="' + esc(r.ID_Tiket) + '" data-jalur="PIMPINAN" class="act-btn px-2.5 h-9 rounded-lg border border-outline-variant bg-white hover:bg-surface-container-low text-xs font-semibold mr-1">Panggil Ulang</button>';
+            aksiHtml += '<button type="button" data-act="selesai" data-id="' + esc(r.ID_Tiket) + '" data-jalur="PIMPINAN" class="act-btn px-3 h-9 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Selesaikan</button>';
+          }
+        } else if (isPtsp) {
           if (status === 'Menunggu') {
             aksiHtml += '<button type="button" data-act="layani" data-id="' + esc(r.ID_Tiket) + '" data-jalur="PTSP" class="act-btn px-3 h-9 rounded-lg bg-primary-container hover:bg-primary text-white text-xs font-bold">Panggil ke Loket</button>';
           } else if (status === 'Dilayani') {
@@ -1295,17 +1472,19 @@ window.AppUI = (function () {
    * Optimistic UI update: ubah state lokal seketika (0ms), kirim request di belakang
    */
   async function handleOfficerAction(act, idTiket, jalur) {
-    const list = jalur === 'PTSP' ? state.pantau.ptsp : state.pantau.sidang;
+    const list = jalur === 'PTSP' ? state.pantau.ptsp : (jalur === 'PIMPINAN' ? (state.pantau.pimpinan || []) : state.pantau.sidang);
     const item = list.find(function (r) { return r.ID_Tiket === idTiket; });
     if (!item) return;
 
     if (act === 'panggil') {
       updateLiveDisplayQueue({
         nomor: item.Nomor_Antrean,
-        loket: item.Loket_Tujuan ? ('Loket ' + item.Loket_Tujuan) : 'Loket Layanan PTSP',
+        loket: jalur === 'PIMPINAN'
+          ? ('Menghadap ' + (item.Pejabat_Tujuan || 'Pimpinan'))
+          : (item.Loket_Tujuan ? ('Loket ' + item.Loket_Tujuan) : 'Loket Layanan PTSP'),
         nama: item.Nama_Lengkap,
-        jalur: 'PTSP',
-        status: 'Dipanggil ke Loket'
+        jalur: jalur,
+        status: jalur === 'PIMPINAN' ? 'Dipanggil Menghadap' : 'Dipanggil ke Loket'
       }, true);
       return;
     }
@@ -1319,7 +1498,7 @@ window.AppUI = (function () {
 
     if (act === 'checkout') {
       item.Waktu_Keluar = new Date().toISOString();
-      if (jalur === 'PTSP') item.Status_Layanan = 'Selesai';
+      if (jalur === 'PTSP' || jalur === 'PIMPINAN') item.Status_Layanan = 'Selesai';
       else item.Status_Kehadiran = 'Selesai';
       renderPantau();
       const res = await window.ApiClient.call('tamu.checkout', { idTiket: idTiket, jalur: jalur });
@@ -1337,16 +1516,18 @@ window.AppUI = (function () {
     if (act === 'layani') nextStatus = 'Dilayani';
     else if (act === 'selesai') nextStatus = 'Selesai';
 
-    if (jalur === 'PTSP') item.Status_Layanan = nextStatus;
+    if (jalur === 'PTSP' || jalur === 'PIMPINAN') item.Status_Layanan = nextStatus;
     else item.Status_Kehadiran = nextStatus;
     renderPantau();
 
     if (act === 'layani') {
       updateLiveDisplayQueue({
         nomor: item.Nomor_Antrean,
-        loket: item.Loket_Tujuan ? ('Loket ' + item.Loket_Tujuan) : 'Loket Layanan PTSP',
+        loket: jalur === 'PIMPINAN'
+          ? ('Menghadap ' + (item.Pejabat_Tujuan || 'Pimpinan'))
+          : (item.Loket_Tujuan ? ('Loket ' + item.Loket_Tujuan) : 'Loket Layanan PTSP'),
         nama: item.Nama_Lengkap,
-        jalur: 'PTSP',
+        jalur: jalur,
         status: 'Sedang Dilayani'
       }, true);
     }
@@ -1358,7 +1539,8 @@ window.AppUI = (function () {
       noHp: item.No_HP,
       nama: item.Nama_Lengkap,
       nomorAntrean: item.Nomor_Antrean,
-      loket: item.Loket_Tujuan
+      loket: item.Loket_Tujuan,
+      pejabat: item.Pejabat_Tujuan
     });
     if (!res || !res.success) {
       Object.assign(item, prevSnapshot);
@@ -1656,12 +1838,13 @@ window.AppUI = (function () {
 
     tbody.innerHTML = rows.slice(0, 100).map(function (r) {
       const isPtsp = r.jalur === 'PTSP';
-      const st = isPtsp ? r.Status_Layanan : r.Status_Kehadiran;
-      const tujuan = isPtsp ? ('PTSP • Loket ' + r.Loket_Tujuan) : ('Sidang • ' + r.Nomor_Perkara + ' (' + r.Peran_Sidang + ')');
+      const isPimpinan = r.jalur === 'PIMPINAN';
+      const st = (isPtsp || isPimpinan) ? r.Status_Layanan : r.Status_Kehadiran;
+      const tujuan = isPimpinan ? ('Pimpinan • Menghadap ' + r.Pejabat_Tujuan) : (isPtsp ? ('PTSP • Loket ' + r.Loket_Tujuan) : ('Sidang • ' + r.Nomor_Perkara + ' (' + r.Peran_Sidang + ')'));
       const initials = String(r.Nama_Lengkap || 'T').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'T';
       return '<tr class="hover:bg-surface-container-low transition-colors">' +
         '<td class="py-3.5 px-3"><span class="font-mono text-xs font-bold px-2.5 py-1 rounded ' + (isPtsp ? 'text-primary bg-primary-fixed/40' : 'text-secondary bg-secondary-fixed/50') + '">' + esc(r.Nomor_Antrean) + '</span><div class="text-[10px] font-mono text-outline mt-1">' + esc(r.ID_Tiket) + '</div></td>' +
-        '<td class="py-3.5 px-3"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full shrink-0 font-bold text-xs flex items-center justify-center ' + (isPtsp ? 'bg-primary-fixed text-primary' : 'bg-secondary-fixed text-secondary') + '">' + esc(initials) + '</div><div><div class="font-semibold text-on-surface">' + esc(r.Nama_Lengkap) + '</div><div class="text-xs font-normal text-on-surface-variant">' + esc(isPtsp ? r.Asal_Instansi : r.Ruang_Sidang) + '</div></div></div></td>' +
+        '<td class="py-3.5 px-3"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full shrink-0 font-bold text-xs flex items-center justify-center ' + (isPtsp ? 'bg-primary-fixed text-primary' : 'bg-secondary-fixed text-secondary') + '">' + esc(initials) + '</div><div><div class="font-semibold text-on-surface">' + esc(r.Nama_Lengkap) + '</div><div class="text-xs font-normal text-on-surface-variant">' + esc((isPtsp || isPimpinan) ? r.Asal_Instansi : r.Ruang_Sidang) + '</div></div></div></td>' +
         '<td class="py-3.5 px-3 text-xs font-medium text-on-surface">' + esc(tujuan) + '</td>' +
         '<td class="py-3.5 px-3 font-mono text-xs text-on-surface">' + fmtTglJam(r.Waktu_Masuk) + '</td>' +
         '<td class="py-3.5 px-3 font-mono text-xs text-on-surface">' + (r.Waktu_Keluar ? fmtJam(r.Waktu_Keluar) : '-') + '</td>' +
@@ -1696,6 +1879,7 @@ window.AppUI = (function () {
     const lines = [headers.join(',')];
     state.dash.riwayat.forEach(function (r) {
       const isPtsp = r.jalur === 'PTSP';
+      const isPimpinan = r.jalur === 'PIMPINAN';
       lines.push([
         r.ID_Tiket,
         r.jalur,
@@ -1704,10 +1888,10 @@ window.AppUI = (function () {
         r.Waktu_Keluar || '',
         r.Nama_Lengkap,
         r.No_HP || '',
-        isPtsp ? r.Asal_Instansi : r.Peran_Sidang,
-        isPtsp ? r.Loket_Tujuan : r.Nomor_Perkara,
-        isPtsp ? '' : r.Ruang_Sidang,
-        isPtsp ? r.Status_Layanan : r.Status_Kehadiran
+        (isPtsp || isPimpinan) ? r.Asal_Instansi : r.Peran_Sidang,
+        isPimpinan ? ('Menghadap ' + r.Pejabat_Tujuan) : (isPtsp ? r.Loket_Tujuan : r.Nomor_Perkara),
+        (isPtsp || isPimpinan) ? '' : r.Ruang_Sidang,
+        (isPtsp || isPimpinan) ? r.Status_Layanan : r.Status_Kehadiran
       ].map(escCsv).join(','));
     });
 
@@ -3370,7 +3554,7 @@ window.AppUI = (function () {
     const btn = document.getElementById('btn-simpan-matriks');
     const chkGlobal = document.getElementById('notif-global-toggle');
     const events = [];
-    const eventKeys = ['PENDAFTARAN_PTSP', 'PENDAFTARAN_SIDANG', 'PANGGILAN_PTSP', 'PANGGILAN_SIDANG'];
+    const eventKeys = ['PENDAFTARAN_PTSP', 'PENDAFTARAN_SIDANG', 'PANGGILAN_PTSP', 'PANGGILAN_SIDANG', 'PENDAFTARAN_PIMPINAN', 'PANGGILAN_PIMPINAN'];
 
     eventKeys.forEach(function (k) {
       const chk = document.getElementById('m-aktif-' + k);
@@ -4021,6 +4205,7 @@ window.AppUI = (function () {
       : {};
     let nextPtsp = '';
     let nextSidang = '';
+    let nextPimpinan = '';
 
     // 1. Cek dari state pantau hari ini (jika data live tersedia dari backend)
     if (state.pantau && (!state.pantau.tanggal || state.pantau.tanggal === today)) {
@@ -4029,6 +4214,13 @@ window.AppUI = (function () {
       });
       if (ptspWait.length > 0 && ptspWait[0].Nomor_Antrean) {
         nextPtsp = ptspWait[0].Nomor_Antrean;
+      }
+
+      const pimpinanWait = (state.pantau.pimpinan || []).filter(function (r) {
+        return r.Status_Layanan === 'Menunggu';
+      });
+      if (pimpinanWait.length > 0 && pimpinanWait[0].Nomor_Antrean) {
+        nextPimpinan = pimpinanWait[0].Nomor_Antrean;
       }
 
       const sidangWait = (state.pantau.sidang || []).filter(function (r) {
@@ -4067,9 +4259,14 @@ window.AppUI = (function () {
       }
     }
 
+    if (!nextPimpinan) {
+      nextPimpinan = (ring.pimpinanTotal > 0 && ring.pimpinanBerikutnya) ? ring.pimpinanBerikutnya : 'TP-000';
+    }
+
     return {
       nextPtsp: nextPtsp || 'P-000',
-      nextSidang: nextSidang || 'S-000'
+      nextSidang: nextSidang || 'S-000',
+      nextPimpinan: nextPimpinan || 'TP-000'
     };
   }
 
@@ -4181,7 +4378,9 @@ window.AppUI = (function () {
     if (isNewCall) {
       const teksPanggil = (data.jalur === 'SIDANG')
         ? ('Para pihak ' + (data.nama || '') + ', dipersilakan memasuki ' + (data.loket || 'Ruang Sidang'))
-        : ('Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || ''));
+        : (data.jalur === 'PIMPINAN')
+          ? ('Nomor antrean ' + (data.nomor || '') + ', atas nama ' + (data.nama || '') + ', dipersilakan ' + String(data.loket || 'menghadap pimpinan').toLowerCase())
+          : ('Nomor antrean ' + (data.nomor || '') + ', silakan menuju ' + (data.loket || ''));
       panggilSuaraDisplay(teksPanggil);
     }
 
@@ -4194,6 +4393,10 @@ window.AppUI = (function () {
     ['kiosk-next-sidang', 'display-next-sidang'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.textContent = nextQ.nextSidang;
+    });
+    ['kiosk-next-pimpinan', 'display-next-pimpinan'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = nextQ.nextPimpinan;
     });
 
     // 3. Riwayat 3-4 Nomor Antrean Terakhir

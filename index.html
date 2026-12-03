@@ -107,6 +107,12 @@
         <span class="flex-1 truncate">Registrasi Sidang</span>
       </button>
 
+      <!-- 3b. Registrasi Pimpinan (v3.5) -->
+      <button type="button" data-nav="pimpinan" class="nav-side-btn w-full h-9 flex items-center gap-2.5 px-3 rounded-lg text-sm font-medium text-primary-fixed-dim hover:text-white hover:bg-white/10 transition-colors text-left">
+        <span class="material-symbols-outlined text-[18px] w-5 text-center opacity-80">account_balance</span>
+        <span class="flex-1 truncate">Registrasi Pimpinan</span>
+      </button>
+
       <!-- 4. Tiket Digital -->
       <button type="button" data-nav="tiket" class="nav-side-btn w-full h-9 flex items-center gap-2.5 px-3 rounded-lg text-sm font-medium text-primary-fixed-dim hover:text-white hover:bg-white/10 transition-colors text-left">
         <span class="material-symbols-outlined text-[18px] w-5 text-center opacity-80">confirmation_number</span>
@@ -228,6 +234,7 @@
         <button type="button" data-nav="kiosk" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Beranda</button>
         <button type="button" data-nav="ptsp" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Registrasi PTSP</button>
         <button type="button" data-nav="sidang" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Registrasi Sidang</button>
+        <button type="button" data-nav="pimpinan" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Registrasi Pimpinan</button>
         <button type="button" data-nav="tiket" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Tiket Digital</button>
         <button type="button" data-nav="display" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">desktop_windows</span>Display TV</button>
       </nav>
@@ -288,6 +295,7 @@
       <button type="button" data-nav="kiosk" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors">Beranda</button>
       <button type="button" data-nav="ptsp" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors">PTSP</button>
       <button type="button" data-nav="sidang" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors">Sidang</button>
+      <button type="button" data-nav="pimpinan" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors">Pimpinan</button>
       <button type="button" data-nav="tiket" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors">Tiket</button>
       <button type="button" data-nav="display" class="nav-pill-mob shrink-0 px-3 h-8 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">desktop_windows</span>Display TV</button>
     </div>
@@ -463,7 +471,7 @@
                 <span class="text-xs text-outline">Harap bersiap</span>
               </div>
 
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-3 gap-3">
                 <!-- 1. Antrean PTSP Selanjutnya -->
                 <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/20 flex flex-col justify-between">
                   <div class="flex items-center justify-between pb-1">
@@ -487,6 +495,18 @@
                   </div>
                   <span class="text-[11px] text-on-surface-variant text-center truncate block">Persidangan perkara</span>
                 </div>
+
+                <!-- 3. Antrean Pimpinan Selanjutnya (v3.5) -->
+                <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/20 flex flex-col justify-between">
+                  <div class="flex items-center justify-between pb-1">
+                    <span class="text-xs font-bold text-primary">Pimpinan</span>
+                    <span class="text-[11px] text-outline">Menghadap</span>
+                  </div>
+                  <div class="py-1 text-center">
+                    <span id="kiosk-next-pimpinan" class="font-mono tabular-nums font-bold text-2xl text-primary block">TP-001</span>
+                  </div>
+                  <span class="text-[11px] text-on-surface-variant text-center truncate block">Menghadap pimpinan</span>
+                </div>
               </div>
             </div>
 
@@ -496,8 +516,8 @@
 
       </div>
 
-      <!-- 2 Track Selection Cards (Exact Stitch Kiosk 2-Jalur Cards) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+      <!-- 3 Track Selection Cards (Kiosk 3-Jalur Cards) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
         <!-- JALUR 01: PTSP -->
         <div class="group relative flex flex-col justify-between bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-md border border-outline-variant/20 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-2 bg-primary"></div>
@@ -613,6 +633,65 @@
             </button>
           </div>
         </div>
+
+        <!-- JALUR 03: PIMPINAN (v3.5) -->
+        <div class="group relative flex flex-col justify-between bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-md border border-outline-variant/20 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-2 bg-primary"></div>
+          <div class="flex flex-col gap-6">
+            <div class="flex items-center justify-between">
+              <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-inner">
+                <span class="material-symbols-outlined text-[36px] icon-filled">account_balance</span>
+              </div>
+              <span class="text-xs px-3.5 py-1 rounded-full font-bold uppercase tracking-wider bg-surface-container text-on-primary-fixed-variant">
+                Jalur 03
+              </span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <h2 class="font-display text-2xl font-bold text-on-surface group-hover:text-primary transition-colors">
+                Tamu Pimpinan
+              </h2>
+              <p class="text-[15px] text-on-surface-variant leading-normal">
+                Untuk tamu yang akan menghadap pimpinan pengadilan: Ketua, Wakil Ketua, Panitera, atau Sekretaris, dengan keperluan kedinasan maupun audiensi.
+              </p>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-xs uppercase tracking-wider font-semibold text-outline">Pejabat yang Dapat Ditemui:</span>
+              <div id="kiosk-pejabat-pills" class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface">Ketua</span>
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface">Wakil Ketua</span>
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface">Panitera</span>
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface">Sekretaris</span>
+              </div>
+            </div>
+            <div class="bg-surface-container-low rounded-xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm">
+                  <span class="material-symbols-outlined text-[24px]">confirmation_number</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[11px] text-outline uppercase font-semibold tracking-wider">Antrean Berjalan</span>
+                  <span id="kiosk-pimpinan-berjalan" class="font-display tabular-nums text-xl text-primary font-bold tracking-tight">TP-000</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-outline uppercase font-semibold tracking-wider block">Menunggu</span>
+                <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                  <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                  <span id="kiosk-pimpinan-menunggu" class="font-display text-base font-bold tabular-nums text-on-surface">0 Orang</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-7">
+            <button type="button" data-nav="pimpinan" class="w-full h-14 sm:h-16 px-6 rounded-lg bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-semibold text-base flex items-center justify-between shadow-md transition-all">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[22px]">how_to_reg</span>
+                Daftar Tamu Pimpinan
+              </span>
+              <span class="material-symbols-outlined text-[24px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Help Bar (Exact Stitch Style) -->
@@ -651,7 +730,7 @@
             Tersinkronisasi
           </span>
         </div>
-        <div class="w-full bg-surface-container-lowest rounded-xl p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 shadow-sm border border-outline-variant/20">
+        <div class="w-full bg-surface-container-lowest rounded-xl p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-5 gap-4 shadow-sm border border-outline-variant/20">
           <div class="flex flex-col gap-1">
             <span class="text-xs text-on-surface-variant font-medium">Buku Tamu Hari Ini</span>
             <div id="kiosk-stat-total" class="font-sans tabular-nums text-base sm:text-lg font-bold text-on-surface">0 Terdaftar</div>
@@ -663,6 +742,10 @@
           <div class="flex flex-col gap-1">
             <span class="text-xs text-on-surface-variant font-medium">Tamu Persidangan</span>
             <div id="kiosk-stat-sidang" class="font-sans tabular-nums text-base sm:text-lg font-bold text-secondary">0 Orang</div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-on-surface-variant font-medium">Tamu Pimpinan</span>
+            <div id="kiosk-stat-pimpinan" class="font-sans tabular-nums text-base sm:text-lg font-bold text-primary">0 Orang</div>
           </div>
           <div class="flex flex-col gap-1">
             <span class="text-xs text-on-surface-variant font-medium">Selesai Dilayani</span>
@@ -1007,6 +1090,113 @@
     </section>
 
     <!-- ================================================================== -->
+    <!-- VIEW 3B: FORM REGISTRASI TAMU PIMPINAN (v3.5)                      -->
+    <!-- ================================================================== -->
+    <section id="view-form-pimpinan" class="view-panel hidden relative w-full py-8 px-4 sm:px-6 flex justify-center items-start overflow-hidden">
+      <div class="absolute top-10 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-primary-fixed/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
+      <div class="absolute top-72 -left-20 w-72 h-72 bg-secondary-fixed/40 rounded-full blur-2xl pointer-events-none -z-10"></div>
+
+      <div class="w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-[0_12px_40px_rgba(1,45,29,0.06)] border border-outline-variant/20 p-6 sm:p-8 flex flex-col gap-6 relative">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <button type="button" data-nav="kiosk" class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-container transition-colors group">
+              <span class="material-symbols-outlined text-[18px] transition-transform group-hover:-translate-x-1">arrow_back</span>
+              <span>Kembali ke Layar Awal (Kiosk)</span>
+            </button>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold tracking-wide">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+              Jalur Tamu Pimpinan
+            </span>
+          </div>
+
+          <div class="pt-1">
+            <h1 class="font-display text-2xl font-bold text-on-surface tracking-tight">Formulir Registrasi Tamu Pimpinan</h1>
+            <p class="text-[15px] text-on-surface-variant mt-1">
+              Isi data pengunjung untuk mendapatkan nomor tiket antrean menghadap pimpinan <span class="whitespace-nowrap">(<strong id="pimpinan-next-badge" class="font-mono tabular-nums text-primary font-bold">TP-001</strong>)</span>.
+            </p>
+          </div>
+        </div>
+
+        <form id="form-pimpinan" class="flex flex-col gap-5" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="pimpinan-nama" class="text-sm font-semibold text-on-surface flex items-center gap-1">
+                <span>Nama Lengkap Pengunjung</span>
+                <span class="text-error">*</span>
+              </label>
+              <span class="text-xs text-outline font-medium">Wajib</span>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">person</span>
+              <input id="pimpinan-nama" type="text" required placeholder="Contoh: Dr. Hendra Wijaya, S.H." class="w-full h-12 pl-11 pr-4 rounded-lg border border-outline-variant/40 bg-surface-container-lowest text-on-surface shadow-sm placeholder:text-outline/70 focus:bg-surface-container-low focus:border-primary text-[15px] transition-all" />
+            </div>
+            <p id="err-pimpinan-nama" class="hidden text-xs text-error font-medium mt-0.5"></p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="pimpinan-instansi" class="text-sm font-semibold text-on-surface flex items-center gap-1">
+                <span>Asal Instansi / Kantor Hukum / Pribadi</span>
+                <span class="text-error">*</span>
+              </label>
+              <span class="text-xs text-outline font-medium">Wajib</span>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">corporate_fare</span>
+              <input id="pimpinan-instansi" type="text" required placeholder="Contoh: Pemerintah Kota / Kantor Hukum Hendra / Pribadi" class="w-full h-12 pl-11 pr-4 rounded-lg border border-outline-variant/40 bg-surface-container-lowest text-on-surface shadow-sm placeholder:text-outline/70 focus:bg-surface-container-low focus:border-primary text-[15px] transition-all" />
+            </div>
+            <p id="err-pimpinan-instansi" class="hidden text-xs text-error font-medium mt-0.5"></p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="pimpinan-hp" class="text-sm font-semibold text-on-surface">Nomor WhatsApp / HP</label>
+              <span class="text-xs text-secondary font-semibold">Kirim Tiket &amp; Notifikasi</span>
+            </div>
+            <div class="relative flex items-stretch shadow-sm rounded-lg overflow-hidden border border-outline-variant/40 focus-within:border-primary transition-all">
+              <span class="inline-flex items-center gap-1.5 px-3.5 h-12 bg-surface-container-high text-sm font-mono font-bold text-primary whitespace-nowrap shrink-0 select-none">
+                <span class="text-xs text-on-surface-variant font-sans font-semibold">ID</span>
+                <span>+62</span>
+              </span>
+              <input id="pimpinan-hp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="812-3456-7890" class="flex-1 min-w-0 h-12 px-3.5 bg-surface-container-lowest focus:bg-surface-container-low text-on-surface text-sm font-mono tabular-nums placeholder:text-outline/70 focus:outline-none transition-colors" />
+            </div>
+            <p class="text-xs text-outline flex items-center gap-1 mt-0.5">
+              <span class="material-symbols-outlined text-[15px]">sms</span>
+              Nomor aktif digunakan untuk mengirim notifikasi QR tiket digital dan panggilan menghadap.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-1">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-on-surface">Menghadap Pejabat <span class="text-error">*</span></label>
+              <span id="pimpinan-pejabat-terpilih" class="text-xs font-bold text-primary">Ketua Terpilih</span>
+            </div>
+            <div id="pimpinan-pejabat-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="pimpinan-keperluan" class="text-sm font-semibold text-on-surface">Keperluan Singkat <span class="text-xs font-normal text-outline">(Opsional)</span></label>
+              <span class="text-xs text-outline">Maks. 200 karakter</span>
+            </div>
+            <textarea id="pimpinan-keperluan" rows="3" maxlength="200" placeholder="Contoh: Audiensi kerja sama / konsultasi kedinasan / silaturahmi resmi" class="w-full p-3.5 rounded-lg border border-outline-variant/40 bg-surface-container-lowest focus:bg-surface-container-low focus:border-primary shadow-sm text-[15px] placeholder:text-outline/70 transition-all resize-none"></textarea>
+          </div>
+
+          <div class="pt-3 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+            <button type="button" id="btn-pimpinan-reset" class="w-full sm:w-auto h-12 px-5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">restart_alt</span> Reset Form
+            </button>
+            <button type="submit" id="btn-pimpinan-submit" class="w-full sm:flex-1 h-12 px-6 rounded-lg bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-bold text-base shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all group">
+              <span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+              <span id="btn-pimpinan-submit-label">Terbitkan Tiket Antrean</span>
+              <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
     <!-- VIEW 4: TIKET DIGITAL & CETAK STRUK THERMAL (STITCH UI)            -->
     <!-- ================================================================== -->
     <section id="view-tiket" class="view-panel hidden relative w-full py-8 px-4 sm:px-6 flex flex-col items-center justify-center overflow-hidden">
@@ -1018,7 +1208,7 @@
           <span class="material-symbols-outlined text-3xl">confirmation_number</span>
         </div>
         <h2 class="font-display text-lg font-bold text-on-surface">Belum ada tiket aktif</h2>
-        <p class="text-sm text-on-surface-variant mt-1 mb-5">Lakukan registrasi pada jalur PTSP atau Persidangan terlebih dahulu untuk menerbitkan tiket digital.</p>
+        <p class="text-sm text-on-surface-variant mt-1 mb-5">Lakukan registrasi pada jalur PTSP, Persidangan, atau Pimpinan terlebih dahulu untuk menerbitkan tiket digital.</p>
         <button type="button" data-nav="kiosk" class="px-6 h-11 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-bold text-sm shadow-sm transition-colors">Ke Layar Kiosk</button>
       </div>
 
@@ -1170,6 +1360,9 @@
           </button>
           <button type="button" data-pview="SIDANG" class="pview-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all whitespace-nowrap">
             <span class="material-symbols-outlined text-[18px]">gavel</span> Petugas Sidang
+          </button>
+          <button type="button" data-pview="PIMPINAN" class="pview-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">account_balance</span> Tamu Pimpinan
           </button>
           <button type="button" data-pview="SATPAM" class="pview-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all whitespace-nowrap">
             <span class="material-symbols-outlined text-[18px]">badge</span> Pos Keamanan / Satpam
@@ -1378,6 +1571,7 @@
               <option value="ALL">Semua Jalur Layanan</option>
               <option value="PTSP">Khusus PTSP</option>
               <option value="SIDANG">Khusus Persidangan</option>
+              <option value="PIMPINAN">Khusus Pimpinan</option>
             </select>
             <button type="button" id="btn-dash-filter" class="h-9 px-3.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" title="Terapkan Filter">
               <span class="material-symbols-outlined text-[16px]" id="icon-dash-filter">filter_alt</span>
@@ -2228,6 +2422,30 @@
                     </div>
                     <textarea id="m-pesan-PANGGILAN_SIDANG" rows="3" class="w-full p-2.5 rounded-lg border border-outline-variant bg-slate-50 focus:bg-white text-xs font-mono"></textarea>
                   </div>
+
+                  <!-- Event 5: Tiket Tamu Pimpinan (v3.5) -->
+                  <div class="p-3.5 rounded-xl bg-white border border-outline-variant/60 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                      <label class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-on-surface">
+                        <input type="checkbox" id="m-aktif-PENDAFTARAN_PIMPINAN" class="w-4 h-4 accent-primary-container rounded" checked />
+                        <span>5. Tiket Antrean Menghadap Pimpinan</span>
+                      </label>
+                      <span class="text-[11px] text-outline font-mono">{nomor}, {pejabat}, {keperluan}</span>
+                    </div>
+                    <textarea id="m-pesan-PENDAFTARAN_PIMPINAN" rows="3" class="w-full p-2.5 rounded-lg border border-outline-variant bg-slate-50 focus:bg-white text-xs font-mono"></textarea>
+                  </div>
+
+                  <!-- Event 6: Panggilan Menghadap Pimpinan (v3.5) -->
+                  <div class="p-3.5 rounded-xl bg-white border border-outline-variant/60 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                      <label class="flex items-center gap-2 cursor-pointer font-semibold text-xs text-on-surface">
+                        <input type="checkbox" id="m-aktif-PANGGILAN_PIMPINAN" class="w-4 h-4 accent-primary-container rounded" checked />
+                        <span>6. Panggilan Menghadap Pimpinan</span>
+                      </label>
+                      <span class="text-[11px] text-outline font-mono">{nomor}, {pejabat}</span>
+                    </div>
+                    <textarea id="m-pesan-PANGGILAN_PIMPINAN" rows="2" class="w-full p-2.5 rounded-lg border border-outline-variant bg-slate-50 focus:bg-white text-xs font-mono"></textarea>
+                  </div>
                 </div>
 
                 <button type="button" id="btn-simpan-matriks" class="h-10 px-5 rounded-lg bg-primary-container text-white text-xs font-bold flex items-center justify-center gap-1.5 self-start shadow-sm hover:bg-opacity-90">
@@ -2555,7 +2773,7 @@
               <span class="text-xs text-outline">Harap bersiap</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-3">
               <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
                 <div class="flex items-center justify-between pb-1">
                   <span class="text-xs font-medium text-primary-container">PTSP</span>
@@ -2576,6 +2794,17 @@
                   <span id="display-next-sidang" class="font-mono tabular-nums font-semibold text-3xl text-secondary block">S-002</span>
                 </div>
                 <span class="text-xs text-on-surface-variant text-center truncate block">Persidangan perkara</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-1">
+                  <span class="text-xs font-medium text-primary-container">Pimpinan</span>
+                  <span class="text-xs text-outline">Menghadap</span>
+                </div>
+                <div class="py-1 text-center">
+                  <span id="display-next-pimpinan" class="font-mono tabular-nums font-semibold text-3xl text-primary-container block">TP-001</span>
+                </div>
+                <span class="text-xs text-on-surface-variant text-center truncate block">Menghadap pimpinan</span>
               </div>
             </div>
           </div>
