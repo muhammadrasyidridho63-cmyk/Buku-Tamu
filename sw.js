@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.7.1'; // v3.7.1: strip antrean selanjutnya lebar penuh, video 16:9 murni
+const CACHE_NAME = 'sapa-ptun-pwa-v3.7.2'; // v3.7.2: grid 3 kolom memakai sm:grid-cols-3 (sesuai build CSS statis)
 const STATIC_ASSETS = [
   './',
   './index.html',
