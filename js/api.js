@@ -310,7 +310,13 @@ window.ApiClient = (function () {
             { nama: 'Ruang Sidang III (Candra)', keterangan: 'Lantai 2' },
             { nama: 'Ruang Pemeriksaan Persiapan / Mediasi', keterangan: 'Lantai 1' }
           ]),
-          LOGO_URL: ''
+          LOGO_URL: '',
+          JUDUL_KARTU_PTSP: 'Tamu Pelayanan PTSP',
+          DESK_KARTU_PTSP: 'Untuk administrasi perkara, pendaftaran e-Court, legalisasi produk pengadilan, dan permohonan informasi publik (PPID).',
+          JUDUL_KARTU_SIDANG: 'Tamu Persidangan',
+          DESK_KARTU_SIDANG: 'Untuk para pihak berperkara, kuasa hukum, saksi, dan ahli yang menghadiri agenda persidangan tata usaha negara hari ini.',
+          JUDUL_KARTU_PIMPINAN: 'Tamu Pimpinan',
+          DESK_KARTU_PIMPINAN: 'Untuk tamu yang akan menghadap pimpinan pengadilan: Ketua, Wakil Ketua, Panitera, atau Sekretaris, dengan keperluan kedinasan maupun audiensi.'
         },
         jadwal: [
           { ID_Jadwal: 'JDW-01', Tanggal: ymd, Nomor_Perkara: '24/G/2026/PTUN.PLG', Ruang_Sidang: 'Ruang Sidang Utama (Kartika)', Agenda: 'Pembuktian Surat & Saksi Penggugat', Status_Jadwal: 'Aktif' },

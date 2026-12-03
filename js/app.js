@@ -685,6 +685,14 @@ window.AppUI = (function () {
       applySatkerName(cfg.NAMA_SATKER);
     }
     applySatkerLogo(cfg.LOGO_URL || '');
+    // v3.8: teks kartu jalur di Beranda dapat diatur dari Pengaturan
+    [['kiosk-judul-ptsp', cfg.JUDUL_KARTU_PTSP], ['kiosk-desk-ptsp', cfg.DESK_KARTU_PTSP],
+     ['kiosk-judul-sidang', cfg.JUDUL_KARTU_SIDANG], ['kiosk-desk-sidang', cfg.DESK_KARTU_SIDANG],
+     ['kiosk-judul-pimpinan', cfg.JUDUL_KARTU_PIMPINAN], ['kiosk-desk-pimpinan', cfg.DESK_KARTU_PIMPINAN]
+    ].forEach(function (pair) {
+      const elKartu = document.getElementById(pair[0]);
+      if (elKartu && pair[1]) elKartu.textContent = pair[1];
+    });
     if (cfg.JAM_LAYANAN) {
       const jl = document.getElementById('kiosk-jam-layanan');
       if (jl) jl.textContent = cfg.JAM_LAYANAN;
@@ -2241,7 +2249,13 @@ window.AppUI = (function () {
         NAMA_SATKER: namaBaru,
         ALAMAT_SATKER: document.getElementById('cfg-alamat').value,
         JAM_LAYANAN: document.getElementById('cfg-jam').value,
-        CATATAN_KAKI_STRUK: document.getElementById('cfg-kaki').value
+        CATATAN_KAKI_STRUK: document.getElementById('cfg-kaki').value,
+        JUDUL_KARTU_PTSP: document.getElementById('cfg-judul-ptsp').value,
+        DESK_KARTU_PTSP: document.getElementById('cfg-desk-ptsp').value,
+        JUDUL_KARTU_SIDANG: document.getElementById('cfg-judul-sidang').value,
+        DESK_KARTU_SIDANG: document.getElementById('cfg-desk-sidang').value,
+        JUDUL_KARTU_PIMPINAN: document.getElementById('cfg-judul-pimpinan').value,
+        DESK_KARTU_PIMPINAN: document.getElementById('cfg-desk-pimpinan').value
       });
       if (res && res.success) {
         applySatkerName((res.data && res.data.NAMA_SATKER) || namaBaru);
@@ -3428,6 +3442,12 @@ window.AppUI = (function () {
     document.getElementById('cfg-alamat').value = p.ALAMAT_SATKER || '';
     document.getElementById('cfg-jam').value = p.JAM_LAYANAN || '';
     document.getElementById('cfg-kaki').value = p.CATATAN_KAKI_STRUK || '';
+    document.getElementById('cfg-judul-ptsp').value = p.JUDUL_KARTU_PTSP || 'Tamu Pelayanan PTSP';
+    document.getElementById('cfg-desk-ptsp').value = p.DESK_KARTU_PTSP || 'Untuk administrasi perkara, pendaftaran e-Court, legalisasi produk pengadilan, dan permohonan informasi publik (PPID).';
+    document.getElementById('cfg-judul-sidang').value = p.JUDUL_KARTU_SIDANG || 'Tamu Persidangan';
+    document.getElementById('cfg-desk-sidang').value = p.DESK_KARTU_SIDANG || 'Untuk para pihak berperkara, kuasa hukum, saksi, dan ahli yang menghadiri agenda persidangan tata usaha negara hari ini.';
+    document.getElementById('cfg-judul-pimpinan').value = p.JUDUL_KARTU_PIMPINAN || 'Tamu Pimpinan';
+    document.getElementById('cfg-desk-pimpinan').value = p.DESK_KARTU_PIMPINAN || 'Untuk tamu yang akan menghadap pimpinan pengadilan: Ketua, Wakil Ketua, Panitera, atau Sekretaris, dengan keperluan kedinasan maupun audiensi.';
     if (p.NAMA_SATKER) applySatkerName(p.NAMA_SATKER);
     applySatkerLogo(p.LOGO_URL || '');
     if (p.LOKET_PTSP_JSON) {

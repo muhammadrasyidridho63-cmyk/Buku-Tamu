@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.7.2'; // v3.7.2: grid 3 kolom memakai sm:grid-cols-3 (sesuai build CSS statis)
+const CACHE_NAME = 'sapa-ptun-pwa-v3.8'; // v3.8: teks kartu jalur dapat diatur dari Pengaturan
 const STATIC_ASSETS = [
   './',
   './index.html',
