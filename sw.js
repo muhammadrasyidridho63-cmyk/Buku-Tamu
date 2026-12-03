@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.7'; // v3.7: desain monitor kiosk (warna per jalur & slot dilayani)
+const CACHE_NAME = 'sapa-ptun-pwa-v3.7.1'; // v3.7.1: strip antrean selanjutnya lebar penuh, video 16:9 murni
 const STATIC_ASSETS = [
   './',
   './index.html',
