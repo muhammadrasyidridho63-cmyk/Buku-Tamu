@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SI-BUKU TAMU (E-Tamu PTUN) — CONTROLLER SPA UTAMA (app.js)
+ * SAPA (Sistem Antrean & Pendaftaran Terpadu) — CONTROLLER SPA UTAMA (app.js)
  * ============================================================================
  * - Zero-delay tab switching (0ms) & SWR Cache
  * - Optimistic UI untuk aksi petugas (Panggil / Selesai / Check-out)
@@ -616,7 +616,7 @@ window.AppUI = (function () {
     if (dashInp && document.activeElement !== dashInp) dashInp.value = clean;
     const cfgInp = document.getElementById('cfg-nama');
     if (cfgInp && document.activeElement !== cfgInp) cfgInp.value = clean;
-    document.title = 'SI-BUKU TAMU — ' + clean;
+    document.title = 'SAPA — ' + clean;
   }
 
   const DEFAULT_LOGO_URL = 'img/logo-mahkamah-agung.svg';
@@ -1775,7 +1775,7 @@ window.AppUI = (function () {
           labels: trenLabels,
           datasets: [
             { label: 'Tamu PTSP', data: trenPtsp, backgroundColor: '#1b4332', borderRadius: 6 },
-            { label: 'Tamu Sidang', data: trenSidang, backgroundColor: '#ffc641', borderRadius: 6 }
+            { label: 'Pihak Persidangan', data: trenSidang, backgroundColor: '#ffc641', borderRadius: 6 }
           ]
         },
         options: {
@@ -3811,7 +3811,7 @@ window.AppUI = (function () {
     const selFilterSegmen = document.getElementById('crm-filter-segmen');
     if (selFilterSegmen) selFilterSegmen.onchange = renderCrmKontakTable;
 
-    // Sinkronisasi Kontak dari Buku Tamu
+    // Sinkronisasi Kontak dari Data Pengunjung
     const btnSyncCrm = document.getElementById('btn-crm-sync');
     if (btnSyncCrm) {
       btnSyncCrm.onclick = async function () {
@@ -3819,7 +3819,7 @@ window.AppUI = (function () {
         btnSyncCrm.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">refresh</span><span>Menyinkronkan...</span>';
         const res = await window.ApiClient.call('crm.sync', {});
         btnSyncCrm.disabled = false;
-        btnSyncCrm.innerHTML = '<span class="material-symbols-outlined text-sm">sync</span><span>Sinkronisasi dari Buku Tamu</span>';
+        btnSyncCrm.innerHTML = '<span class="material-symbols-outlined text-sm">sync</span><span>Sinkronisasi dari Data Pengunjung</span>';
         if (res && res.success) {
           toast(res.message || 'Sinkronisasi kontak berhasil!', 'success');
           loadCrmKontakList();
@@ -4968,7 +4968,7 @@ window.AppUI = (function () {
     }
 
     document.getElementById('btn-panduan').onclick = function () {
-      document.getElementById('modal-info-title').textContent = 'Panduan Penggunaan Kiosk SI-BUKU TAMU';
+      document.getElementById('modal-info-title').textContent = 'Panduan Penggunaan Kiosk SAPA';
       document.getElementById('modal-info-body').innerHTML = [
         '<ol class="list-decimal pl-5 space-y-2 text-on-surface-variant">',
         '<li><strong>Pilih Jalur Layanan:</strong> Pilih <em>Tamu Pelayanan PTSP</em> untuk urusan administrasi/informasi/e-Court, atau <em>Tamu Persidangan</em> jika menghadiri sidang perkara.</li>',

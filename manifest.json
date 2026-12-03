@@ -1,7 +1,7 @@
 {
-  "name": "SI-BUKU TAMU (E-Tamu PTUN)",
-  "short_name": "E-Tamu PTUN",
-  "description": "Sistem Buku Tamu Digital Terpadu PTSP & Persidangan Pengadilan Tata Usaha Negara",
+  "name": "SAPA PTUN — Sistem Antrean & Pendaftaran Terpadu",
+  "short_name": "SAPA PTUN",
+  "description": "Sistem Antrean & Pendaftaran Terpadu PTSP, Persidangan & Pimpinan — Pengadilan Tata Usaha Negara Palembang",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "theme_color": "#012d1d",
   "orientation": "any",
   "lang": "id",
-  "categories": ["government", "productivity", "utilities"],
+  "categories": [
+    "government",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

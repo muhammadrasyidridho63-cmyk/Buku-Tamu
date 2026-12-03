@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SI-BUKU TAMU (E-Tamu PTUN) — API CLIENT & TURBO CACHE ENGINE
+ * SAPA (Sistem Antrean & Pendaftaran Terpadu) — API CLIENT & TURBO CACHE ENGINE
  * ============================================================================
  * Menggabungkan pola gas-pro-api + gas-scale-turbo:
  * - POST wajib menggunakan Content-Type: text/plain;charset=utf-8 (Anti-CORS)
@@ -1053,7 +1053,7 @@ window.ApiClient = (function () {
         return { success: true, data: db.crmKontak };
       }
       if (action === 'crm.sync') {
-        return { success: true, data: { inserted: 2, updated: 3, totalKontak: 5 }, message: 'Sinkronisasi kontak dari Buku Tamu berhasil!' };
+        return { success: true, data: { inserted: 2, updated: 3, totalKontak: 5 }, message: 'Sinkronisasi kontak dari data pengunjung berhasil!' };
       }
       if (action === 'crm.validate') {
         return { success: true, data: { registered: ['081234567890', '081122334455', '085266778899'], notRegistered: [] }, message: 'Validasi nomor WhatsApp berhasil: 3 nomor terdaftar aktif di WhatsApp.' };

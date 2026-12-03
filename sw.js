@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- * SI-BUKU TAMU (E-Tamu PTUN) — SERVICE WORKER PWA (GitHub Pages Ready)
+ * SAPA (Sistem Antrean & Pendaftaran Terpadu) — SERVICE WORKER PWA (GitHub Pages Ready)
  * ============================================================================
  * - Menggunakan path relatif (./) agar aman di sub-folder GitHub Pages
  * - Permintaan ke Google Apps Script & Google OAuth TIDAK pernah di-cache
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'etamu-ptun-pwa-v3.5'; // v3.5: jalur Tamu Pimpinan (v3.4: pendaftaran optimistis)
+const CACHE_NAME = 'sapa-ptun-pwa-v3.6'; // v3.6: rebrand SAPA (v3.5: jalur Tamu Pimpinan)
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -29,7 +29,9 @@ window.StrukEngine = (function () {
    * Kamus data datar tiket PTSP / Sidang -> Variabel Template
    */
   function dataTiketStruk(tiket, pengaturan, appUrl) {
-    const isPtsp = (tiket.jalur === 'PTSP') || String(tiket.ID_Tiket || '').indexOf('PTSP-') === 0;
+    // v3.5: dukungan jalur PIMPINAN (tiket PMN-)
+    const isPimpinan = (tiket.jalur === 'PIMPINAN') || String(tiket.ID_Tiket || '').indexOf('PMN-') === 0;
+    const isPtsp = !isPimpinan && ((tiket.jalur === 'PTSP') || String(tiket.ID_Tiket || '').indexOf('PTSP-') === 0);
     const baseUrl = appUrl || (window.location.origin + window.location.pathname);
     const verifUrl = baseUrl + '#verifikasi=' + encodeURIComponent(tiket.ID_Tiket || '') + '&sig=' + encodeURIComponent(tiket.Sig || '');
 
@@ -38,20 +40,21 @@ window.StrukEngine = (function () {
       SATKER_ALAMAT: (pengaturan && pengaturan.ALAMAT_SATKER) || '',
       KODE_UNIT: (pengaturan && pengaturan.KODE_UNIT) || 'PTSP & PERSIDANGAN',
       CATATAN_KAKI: (pengaturan && pengaturan.CATATAN_KAKI_STRUK) || 'Simpan struk ini selama berada di lingkungan pengadilan.',
-      JALUR: isPtsp ? 'PTSP' : 'PERSIDANGAN',
+      JALUR: isPimpinan ? 'PIMPINAN' : (isPtsp ? 'PTSP' : 'PERSIDANGAN'),
       ID_TIKET: tiket.ID_Tiket || '-',
       NOMOR_ANTREAN: tiket.Nomor_Antrean || '-',
       NAMA: tiket.Nama_Lengkap || '-',
       INSTANSI: tiket.Asal_Instansi || '-',
       NO_HP: tiket.No_HP || '-',
       LOKET: isPtsp ? ('LOKET ' + (tiket.Loket_Tujuan || 'UMUM')).toUpperCase() : '',
+      PEJABAT: isPimpinan ? String(tiket.Pejabat_Tujuan || 'Pimpinan').toUpperCase() : '',
       KEPERLUAN: tiket.Keperluan || '',
-      PERAN: !isPtsp ? String(tiket.Peran_Sidang || 'PIHAK').toUpperCase() : '',
+      PERAN: (!isPtsp && !isPimpinan) ? String(tiket.Peran_Sidang || 'PIHAK').toUpperCase() : '',
       NOMOR_PERKARA: tiket.Nomor_Perkara || '-',
       RUANG_SIDANG: (tiket.Ruang_Sidang && tiket.Ruang_Sidang !== 'Belum Ditentukan') ? tiket.Ruang_Sidang : 'Menunggu Panggilan',
       TANGGAL: formatTglId(tiket.Waktu_Masuk),
       JAM: formatJamWib(tiket.Waktu_Masuk),
-      STATUS: isPtsp ? (tiket.Status_Layanan || 'Menunggu') : (tiket.Status_Kehadiran || 'Hadir'),
+      STATUS: (isPtsp || isPimpinan) ? (tiket.Status_Layanan || 'Menunggu') : (tiket.Status_Kehadiran || 'Hadir'),
       URL_VERIFIKASI: verifUrl
     };
   }
