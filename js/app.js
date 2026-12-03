@@ -716,6 +716,28 @@ window.AppUI = (function () {
     const statPimpinan = document.getElementById('kiosk-stat-pimpinan');
     if (statPimpinan) statPimpinan.textContent = (ring.pimpinanTotal || 0) + ' Orang';
 
+    // v3.7: slot "Sedang Dilayani" per jalur pada kartu monitor kiosk
+    const svPtsp = document.getElementById('kiosk-serving-ptsp');
+    if (svPtsp) svPtsp.textContent = (ring.ptspBerjalan && ring.ptspBerjalan !== 'P-000') ? ring.ptspBerjalan : '—';
+    const svPim = document.getElementById('kiosk-serving-pimpinan');
+    if (svPim) svPim.textContent = (ring.pimpinanBerjalan && ring.pimpinanBerjalan !== 'TP-000') ? ring.pimpinanBerjalan : '—';
+    const svSid = document.getElementById('kiosk-serving-sidang');
+    if (svSid) {
+      let sidangBerjalan = '—';
+      try {
+        const liveQ = getLiveQueueState();
+        if (liveQ && liveQ.nomor && liveQ.nomor.indexOf('S-') === 0) {
+          sidangBerjalan = liveQ.nomor;
+        } else {
+          const histQ = getQueueHistory();
+          for (let qi = 0; qi < histQ.length; qi++) {
+            if (histQ[qi] && histQ[qi].nomor && histQ[qi].nomor.indexOf('S-') === 0) { sidangBerjalan = histQ[qi].nomor; break; }
+          }
+        }
+      } catch (e) {}
+      svSid.textContent = sidangBerjalan;
+    }
+
     if (d.struk) {
       window.StrukPrinter.pasang({
         templates: d.struk.templates || [],
@@ -4239,10 +4261,10 @@ window.AppUI = (function () {
         if (!isNaN(num) && num >= 1) {
           nextPtsp = 'P-' + String(num + 1).padStart(3, '0');
         } else {
-          nextPtsp = (ring.ptspTotal > 0 && ring.ptspBerikutnya) ? ring.ptspBerikutnya : 'P-000';
+          nextPtsp = (ring.ptspTotal > 0 && ring.ptspBerikutnya) ? ring.ptspBerikutnya : 'P-001';
         }
       } else {
-        nextPtsp = (ring.ptspTotal > 0 && ring.ptspBerikutnya) ? ring.ptspBerikutnya : 'P-000';
+        nextPtsp = (ring.ptspTotal > 0 && ring.ptspBerikutnya) ? ring.ptspBerikutnya : 'P-001';
       }
     }
 
@@ -4252,21 +4274,21 @@ window.AppUI = (function () {
         if (!isNaN(num) && num >= 1) {
           nextSidang = 'S-' + String(num + 1).padStart(3, '0');
         } else {
-          nextSidang = (ring.sidangTotal > 0 && ring.sidangBerikutnya) ? ring.sidangBerikutnya : 'S-000';
+          nextSidang = (ring.sidangTotal > 0 && ring.sidangBerikutnya) ? ring.sidangBerikutnya : 'S-001';
         }
       } else {
-        nextSidang = (ring.sidangTotal > 0 && ring.sidangBerikutnya) ? ring.sidangBerikutnya : 'S-000';
+        nextSidang = (ring.sidangTotal > 0 && ring.sidangBerikutnya) ? ring.sidangBerikutnya : 'S-001';
       }
     }
 
     if (!nextPimpinan) {
-      nextPimpinan = (ring.pimpinanTotal > 0 && ring.pimpinanBerikutnya) ? ring.pimpinanBerikutnya : 'TP-000';
+      nextPimpinan = (ring.pimpinanTotal > 0 && ring.pimpinanBerikutnya) ? ring.pimpinanBerikutnya : 'TP-001';
     }
 
     return {
-      nextPtsp: nextPtsp || 'P-000',
-      nextSidang: nextSidang || 'S-000',
-      nextPimpinan: nextPimpinan || 'TP-000'
+      nextPtsp: nextPtsp || 'P-001',
+      nextSidang: nextSidang || 'S-001',
+      nextPimpinan: nextPimpinan || 'TP-001'
     };
   }
 
