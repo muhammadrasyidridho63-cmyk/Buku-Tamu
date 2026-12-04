@@ -326,7 +326,11 @@ window.ApiClient = (function () {
           MENU_PIMPINAN_M: 'Pimpinan',
           MENU_TIKET: 'Tiket Digital',
           MENU_TIKET_M: 'Tiket',
-          MENU_DISPLAY: 'Display TV'
+          MENU_DISPLAY: 'Display TV',
+          HEADER_JUDUL: 'SAPA',
+          HEADER_BADGE: 'PTUN',
+          HEADER_LABEL_SYNC: 'Live Sync WIB',
+          HEADER_TOMBOL_PASANG: 'Pasang App'
         },
         jadwal: [
           { ID_Jadwal: 'JDW-01', Tanggal: ymd, Nomor_Perkara: '24/G/2026/PTUN.PLG', Ruang_Sidang: 'Ruang Sidang Utama (Kartika)', Agenda: 'Pembuktian Surat & Saksi Penggugat', Status_Jadwal: 'Aktif' },

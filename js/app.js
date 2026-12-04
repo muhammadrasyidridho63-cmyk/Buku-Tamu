@@ -714,6 +714,16 @@ window.AppUI = (function () {
       if (!menuMobile[k]) return;
       document.querySelectorAll('#top-mobile-nav [data-nav="' + k + '"]').forEach(function (b) { setNavLabel(b, menuMobile[k]); });
     });
+    // v3.10: teks header lainnya (judul, badge, label sync, tombol pasang app)
+    [
+      ['nav-brand-title', cfg.HEADER_JUDUL],
+      ['nav-brand-badge', cfg.HEADER_BADGE],
+      ['sync-status-label', cfg.HEADER_LABEL_SYNC],
+      ['nav-install-label', cfg.HEADER_TOMBOL_PASANG]
+    ].forEach(function (pair) {
+      const elHeader = document.getElementById(pair[0]);
+      if (elHeader && pair[1]) elHeader.textContent = pair[1];
+    });
     if (cfg.JAM_LAYANAN) {
       const jl = document.getElementById('kiosk-jam-layanan');
       if (jl) jl.textContent = cfg.JAM_LAYANAN;
@@ -2286,7 +2296,11 @@ window.AppUI = (function () {
         MENU_PIMPINAN_M: document.getElementById('cfg-menu-pimpinan-m').value,
         MENU_TIKET: document.getElementById('cfg-menu-tiket').value,
         MENU_TIKET_M: document.getElementById('cfg-menu-tiket-m').value,
-        MENU_DISPLAY: document.getElementById('cfg-menu-display').value
+        MENU_DISPLAY: document.getElementById('cfg-menu-display').value,
+        HEADER_JUDUL: document.getElementById('cfg-header-judul').value,
+        HEADER_BADGE: document.getElementById('cfg-header-badge').value,
+        HEADER_LABEL_SYNC: document.getElementById('cfg-header-sync').value,
+        HEADER_TOMBOL_PASANG: document.getElementById('cfg-header-pasang').value
       });
       if (res && res.success) {
         applySatkerName((res.data && res.data.NAMA_SATKER) || namaBaru);
@@ -3489,6 +3503,10 @@ window.AppUI = (function () {
     document.getElementById('cfg-menu-tiket').value = p.MENU_TIKET || 'Tiket Digital';
     document.getElementById('cfg-menu-tiket-m').value = p.MENU_TIKET_M || 'Tiket';
     document.getElementById('cfg-menu-display').value = p.MENU_DISPLAY || 'Display TV';
+    document.getElementById('cfg-header-judul').value = p.HEADER_JUDUL || 'SAPA';
+    document.getElementById('cfg-header-badge').value = p.HEADER_BADGE || 'PTUN';
+    document.getElementById('cfg-header-sync').value = p.HEADER_LABEL_SYNC || 'Live Sync WIB';
+    document.getElementById('cfg-header-pasang').value = p.HEADER_TOMBOL_PASANG || 'Pasang App';
     if (p.NAMA_SATKER) applySatkerName(p.NAMA_SATKER);
     applySatkerLogo(p.LOGO_URL || '');
     if (p.LOKET_PTSP_JSON) {

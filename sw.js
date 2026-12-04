@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.9'; // v3.9: teks menu header dapat diatur dari Pengaturan
+const CACHE_NAME = 'sapa-ptun-pwa-v3.10'; // v3.10: seluruh teks header dapat diatur dari Pengaturan
 const STATIC_ASSETS = [
   './',
   './index.html',
