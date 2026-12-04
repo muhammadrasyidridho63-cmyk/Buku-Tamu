@@ -693,6 +693,27 @@ window.AppUI = (function () {
       const elKartu = document.getElementById(pair[0]);
       if (elKartu && pair[1]) elKartu.textContent = pair[1];
     });
+    // v3.9: teks menu header (desktop & mobile) dapat diatur dari Pengaturan
+    const setNavLabel = function (btn, teks) {
+      if (btn.querySelector('.material-symbols-outlined')) {
+        for (let n = btn.lastChild; n; n = n.previousSibling) {
+          if (n.nodeType === 3) { n.textContent = teks; return; }
+        }
+        btn.appendChild(document.createTextNode(teks));
+      } else {
+        btn.textContent = teks;
+      }
+    };
+    const menuDesktop = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP, sidang: cfg.MENU_SIDANG, pimpinan: cfg.MENU_PIMPINAN, tiket: cfg.MENU_TIKET, display: cfg.MENU_DISPLAY };
+    Object.keys(menuDesktop).forEach(function (k) {
+      if (!menuDesktop[k]) return;
+      document.querySelectorAll('#top-main-nav [data-nav="' + k + '"]').forEach(function (b) { setNavLabel(b, menuDesktop[k]); });
+    });
+    const menuMobile = { kiosk: cfg.MENU_BERANDA, ptsp: cfg.MENU_PTSP_M, sidang: cfg.MENU_SIDANG_M, pimpinan: cfg.MENU_PIMPINAN_M, tiket: cfg.MENU_TIKET_M, display: cfg.MENU_DISPLAY };
+    Object.keys(menuMobile).forEach(function (k) {
+      if (!menuMobile[k]) return;
+      document.querySelectorAll('#top-mobile-nav [data-nav="' + k + '"]').forEach(function (b) { setNavLabel(b, menuMobile[k]); });
+    });
     if (cfg.JAM_LAYANAN) {
       const jl = document.getElementById('kiosk-jam-layanan');
       if (jl) jl.textContent = cfg.JAM_LAYANAN;
@@ -2255,7 +2276,17 @@ window.AppUI = (function () {
         JUDUL_KARTU_SIDANG: document.getElementById('cfg-judul-sidang').value,
         DESK_KARTU_SIDANG: document.getElementById('cfg-desk-sidang').value,
         JUDUL_KARTU_PIMPINAN: document.getElementById('cfg-judul-pimpinan').value,
-        DESK_KARTU_PIMPINAN: document.getElementById('cfg-desk-pimpinan').value
+        DESK_KARTU_PIMPINAN: document.getElementById('cfg-desk-pimpinan').value,
+        MENU_BERANDA: document.getElementById('cfg-menu-beranda').value,
+        MENU_PTSP: document.getElementById('cfg-menu-ptsp').value,
+        MENU_PTSP_M: document.getElementById('cfg-menu-ptsp-m').value,
+        MENU_SIDANG: document.getElementById('cfg-menu-sidang').value,
+        MENU_SIDANG_M: document.getElementById('cfg-menu-sidang-m').value,
+        MENU_PIMPINAN: document.getElementById('cfg-menu-pimpinan').value,
+        MENU_PIMPINAN_M: document.getElementById('cfg-menu-pimpinan-m').value,
+        MENU_TIKET: document.getElementById('cfg-menu-tiket').value,
+        MENU_TIKET_M: document.getElementById('cfg-menu-tiket-m').value,
+        MENU_DISPLAY: document.getElementById('cfg-menu-display').value
       });
       if (res && res.success) {
         applySatkerName((res.data && res.data.NAMA_SATKER) || namaBaru);
@@ -3448,6 +3479,16 @@ window.AppUI = (function () {
     document.getElementById('cfg-desk-sidang').value = p.DESK_KARTU_SIDANG || 'Untuk para pihak berperkara, kuasa hukum, saksi, dan ahli yang menghadiri agenda persidangan tata usaha negara hari ini.';
     document.getElementById('cfg-judul-pimpinan').value = p.JUDUL_KARTU_PIMPINAN || 'Tamu Pimpinan';
     document.getElementById('cfg-desk-pimpinan').value = p.DESK_KARTU_PIMPINAN || 'Untuk tamu yang akan menghadap pimpinan pengadilan: Ketua, Wakil Ketua, Panitera, atau Sekretaris, dengan keperluan kedinasan maupun audiensi.';
+    document.getElementById('cfg-menu-beranda').value = p.MENU_BERANDA || 'Beranda';
+    document.getElementById('cfg-menu-ptsp').value = p.MENU_PTSP || 'Registrasi PTSP';
+    document.getElementById('cfg-menu-ptsp-m').value = p.MENU_PTSP_M || 'PTSP';
+    document.getElementById('cfg-menu-sidang').value = p.MENU_SIDANG || 'Registrasi Sidang';
+    document.getElementById('cfg-menu-sidang-m').value = p.MENU_SIDANG_M || 'Sidang';
+    document.getElementById('cfg-menu-pimpinan').value = p.MENU_PIMPINAN || 'Registrasi Pimpinan';
+    document.getElementById('cfg-menu-pimpinan-m').value = p.MENU_PIMPINAN_M || 'Pimpinan';
+    document.getElementById('cfg-menu-tiket').value = p.MENU_TIKET || 'Tiket Digital';
+    document.getElementById('cfg-menu-tiket-m').value = p.MENU_TIKET_M || 'Tiket';
+    document.getElementById('cfg-menu-display').value = p.MENU_DISPLAY || 'Display TV';
     if (p.NAMA_SATKER) applySatkerName(p.NAMA_SATKER);
     applySatkerLogo(p.LOGO_URL || '');
     if (p.LOKET_PTSP_JSON) {
