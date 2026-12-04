@@ -7,7 +7,7 @@
  * - Aset statis lokal memakai Stale-While-Revalidate (tampil instan 0ms + update latar belakang)
  * ============================================================================
  */
-const CACHE_NAME = 'sapa-ptun-pwa-v3.10.1'; // v3.10.1: judul formulir kembali Formulir Registrasi Tamu Pimpinan
+const CACHE_NAME = 'sapa-ptun-pwa-v3.10.2'; // v3.10.2: tombol Daftar Tamu PTSP menjadi Daftar Layanan PTSP
 const STATIC_ASSETS = [
   './',
   './index.html',
